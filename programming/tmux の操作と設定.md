@@ -4,7 +4,7 @@ aliases: [tmux, tmux の使い方, tmux.conf, 端末多重化]
 domain: programming
 tags: [tmux, terminal, ssh, cli]
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 status: growing
 prerequisites: [SSH の基本, シェルの基礎]
 related: []
@@ -90,7 +90,7 @@ SSH 先で `tmux new -A -s main` と打つと、セッションがあれば繋�
 
 スクロールバックを読むにはコピーモードに入る。
 
-`[` で入り、PPage でも上方向に入れる。`]` で貼り付け、`#` でバッファ一覧、`=` でバッファ選択を開く。mode-keys の既定は emacs で、vi 風にしたいときは `setw -g mode-keys vi` を入れる。
+`[` で入り、PageUp（tmux のキー名では PPage）でも上方向に入れる。`]` で貼り付け、`#` でバッファ一覧、`=` でバッファ選択を開く。mode-keys の既定は emacs で、vi 風にしたいときは `setw -g mode-keys vi` を入れる。
 
 `set -g mouse on` を入れると、ドラッグ選択が tmux 側のコピーになる。端末側の選択に戻したいときは Shift を押しながらドラッグする。
 
@@ -128,7 +128,9 @@ escape-time は、Esc を単独で押したときに待つミリ秒。3.5 の既
 | tmux kill-session -t <名前> | セッションを終わらせる |
 | tmux send-keys -t <対象> '文字列' Enter | キー入力を送る。`-l` を付けると文字列をそのまま送る |
 | tmux capture-pane -p -t <対象> | 画面の中身を標準出力に出す |
-| tmux wait-for -S <名前> / -L <名前> | 合図を送る / 合図を待つ |
+| tmux wait-for -S <名前> | 合図を送る。待つ側は、この合図が来た時点で進む |
+| tmux wait-for <名前> | 合図が来るまで待つ |
+| tmux wait-for -L <名前> / -U <名前> | チャネルをロック / 解除する。排他が要るときに使う |
 | tmux display-message -p '<書式>' | `#S`（セッション名）や `#P`（ペイン番号）を展開して出す |
 | tmux run-shell '<コマンド>' | tmux の外のコマンドを実行する |
 | tmux set-hook -g <イベント> '<コマンド>' | イベントに反応させる |
@@ -139,7 +141,7 @@ send-keys と capture-pane を組むと、対話的なコマンドを外から�
 
 設定は `~/.tmux.conf` に置く。反映は `tmux source-file ~/.tmux.conf` で、セッションの中からなら `:source-file` を打つ。
 
-`set -g` はサーバー全体の既定、`setw -g` はウィンドウの既定を変える。history-limit のような項目は、変えたあとに作ったペインから効く。いま開いているペインの履歴は増えない。
+`set -g` は全セッション共通の既定を変える。ウィンドウ範囲の既定は `setw -g`、サーバー範囲の既定は `set -s` で、tmux は option 名から範囲を推測するので `set -g` でも通る。history-limit のような項目は、変えたあとに作ったペインから効く。いま開いているペインの履歴は増えない。
 
 ## 具体例・コード
 
@@ -148,6 +150,7 @@ send-keys と capture-pane を組むと、対話的なコマンドを外から�
 ```
 set -g prefix C-a
 unbind C-b
+bind C-a send-prefix
 set -g mouse on
 set -g base-index 1
 setw -g pane-base-index 1
@@ -160,7 +163,7 @@ bind | split-window -h
 bind - split-window -v
 ```
 
-prefix を変えるときは、新しい prefix を set してから古い C-b を unbind する。renumber-windows を on にすると、ウィンドウを消したあとに番号が詰まる。
+prefix を変えるときは、新しい prefix を set してから古い C-b を unbind する。`unbind C-b` は既定の `C-b send-prefix`（prefix をシェルへ渡す割り当て）も消すので、新しい prefix に `send-prefix` を張り直す。張り直さないと、C-a をシェルの行頭移動に渡せない。renumber-windows を on にすると、ウィンドウを消したあとに番号が詰まる。
 
 ログイン時に1回だけ叩く形はこうなる。
 
@@ -187,6 +190,7 @@ tmux capture-pane -p -t main:0.0 | tail -20
 - 「ssh が切れるとセッションも終わる」は間違い。サーバー側でプロセスが生き続けるので、tmux attach で戻れる。
 - 「escape-time の既定は 500」は間違い。3.5 では 10。500 は 3.4 以前の値で、そのまま写すと Esc が鈍る。
 - 「history-limit を変えると開いているペインにも効く」は間違い。変えたあとに作ったペインから効く。
+- 「`wait-for -L` で合図を待つ」は間違い。`-L` はチャネルのロックで、待つのはオプション無しの `wait-for <名前>`。
 
 ## 疑問・TODO
 
