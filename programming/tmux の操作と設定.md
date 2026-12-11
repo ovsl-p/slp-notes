@@ -4,7 +4,7 @@ aliases: [tmux, tmux の使い方, tmux.conf, 端末多重化]
 domain: programming
 tags: [tmux, terminal, ssh, cli]
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-12
 status: growing
 prerequisites: [SSH の基本, シェルの基礎]
 related: []
@@ -96,7 +96,7 @@ SSH 先で `tmux new -A -s main` と打つと、セッションがあれば繋�
 
 ### 既定値と変えどころ
 
-変える価値が高いのは、番号の起点、履歴量、マウスの3つになる。値は tmux 3.5a を空の設定で起動して確認した。
+番号の起点、履歴量、マウスの3つは、変えると効果が大きい。値は tmux 3.5a を空の設定で起動して確認した。
 
 | 項目 | 既定値 |
 | --- | --- |
@@ -130,7 +130,7 @@ escape-time は、Esc を単独で押したときに待つミリ秒。3.5 の既
 | tmux capture-pane -p -t <対象> | 画面の中身を標準出力に出す |
 | tmux wait-for -S <名前> | 合図を送る。待つ側は、この合図が来た時点で進む |
 | tmux wait-for <名前> | 合図が来るまで待つ |
-| tmux wait-for -L <名前> / -U <名前> | チャネルをロック / 解除する。排他が要るときに使う |
+| tmux wait-for -L <名前> / -U <名前> | チャネルをロック / 解除する。ロック中にもう一度 `-L` すると、`-U` で解放されるまで待つ |
 | tmux display-message -p '<書式>' | `#S`（セッション名）や `#P`（ペイン番号）を展開して出す |
 | tmux run-shell '<コマンド>' | tmux の外のコマンドを実行する |
 | tmux set-hook -g <イベント> '<コマンド>' | イベントに反応させる |
@@ -190,7 +190,7 @@ tmux capture-pane -p -t main:0.0 | tail -20
 - 「ssh が切れるとセッションも終わる」は間違い。サーバー側でプロセスが生き続けるので、tmux attach で戻れる。
 - 「escape-time の既定は 500」は間違い。3.5 では 10。500 は 3.4 以前の値で、そのまま写すと Esc が鈍る。
 - 「history-limit を変えると開いているペインにも効く」は間違い。変えたあとに作ったペインから効く。
-- 「`wait-for -L` で合図を待つ」は間違い。`-L` はチャネルのロックで、待つのはオプション無しの `wait-for <名前>`。
+- 「`wait-for -L` で合図を待つ」は間違い。`-L` が取るのはチャネルのロックで、合図（`-S`）を待つのはオプション無しの `wait-for <名前>`。ロックが埋まっていれば `-L` も `-U` まで待つ。
 
 ## 疑問・TODO
 
