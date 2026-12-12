@@ -4,7 +4,7 @@ aliases: [IAM と権限の仕組み, IAM, ポリシー評価, AssumeRole, 権限
 domain: web
 tags: [aws, iam, security, policy, sts, federation]
 created: 2026-11-15
-updated: 2026-11-28
+updated: 2026-12-12
 status: growing
 prerequisites: [認証と認可の違い, JSON の読み方, 一時認証情報という考え方]
 related: ["[[マルチアカウントのガバナンス]]", "[[VPC とネットワークの基礎]]", "[[つなぎ方の選択]]", "[[暗号化と秘密情報の管理]]"]
@@ -15,6 +15,8 @@ sources:
   - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.md
   - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.md
   - https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.md
+  - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.md
+  - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.md
 ---
 
 # IAM と権限の仕組み
@@ -111,7 +113,44 @@ B のロールを `AssumeRole` する形なら話が変わる。引き受けた�
 
 `aws:SourceIp` で接続元を絞る、`aws:PrincipalOrgID` で組織内だけに許す、`aws:MultiFactorAuthPresent` で MFA を要求する、`aws:RequestedRegion` で使えるリージョンを絞る、といった形で使う。
 
-`aws:PrincipalOrgID` は、組織の外のアカウントからリソースベースのポリシー経由で来るアクセスを止める数少ない手段になる。SCP が効かない場面を、条件で埋める形になる。
+#### 組織外からのアクセスを止めるとき、SCP と `aws:PrincipalOrgID` のどちらを使うか
+
+SCP が縛るのは自組織のアカウントのプリンシパルで、外から来るアクセスには届かない。外を止めるのはリソース側の仕事で、RCP か、リソースベースのポリシーに置く `aws:PrincipalOrgID` の条件が担う。
+
+| | SCP | `aws:PrincipalOrgID` | RCP |
+|---|---|---|---|
+| 何を縛るか | 自組織アカウントのプリンシパル | そのリソースへ来る呼び出し元 | 対応サービスのリソースへ来る呼び出し元 |
+| 書く場所 | 組織（OU・アカウント） | リソースベースのポリシーの条件 | 組織（OU・アカウント） |
+| 組織外のプリンシパルに効くか | 効かない | 効く | 効く |
+| 範囲 | アカウント全体 | リソース1つずつ | 対応サービスの全リソース |
+| 主な用途 | 使えるサービス・操作・リージョンを絞る | 1つのバケットやキーだけ外に閉じる | 組織全体で外を締める |
+
+既定は RCP にする。アタッチした OU とアカウントの全リソースに一括で効くので、新しいバケットにポリシーを書き足さなくてよい。RCP が対応していないサービスと、1つのバケットだけ例外にしたい場面で条件のほうを使う。条件はポリシーごとに書くので、例外を作りやすい。
+
+外を弾く形は、`Principal` を `*` にして、組織 ID と一致しない呼び出し元を `Deny` にする。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "DenyOutsideOrganization",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": ["arn:aws:s3:::example-bucket", "arn:aws:s3:::example-bucket/*"],
+    "Condition": {
+      "StringNotEquals": {"aws:PrincipalOrgID": "o-xxxxxxxxxxxx"},
+      "BoolIfExists": {"aws:PrincipalIsAWSService": "false"}
+    }
+  }]
+}
+```
+
+`BoolIfExists` の行は飾りではない。`aws:PrincipalOrgID` は組織に属するプリンシパルにしか入らないキーで、AWS のサービスプリンシパルが直接書く経路では欠ける。条件が2つとも真のときだけ拒否するので、この行を外すと CloudTrail のログ配信や S3 のレプリケーションまで止まる。
+
+同じキーはロールの信頼ポリシーにも置ける。組織内のアカウントを列挙せずに `sts:AssumeRole` を許せる。アカウントが増えても、この条件は書き換えなくてよい。
+
+管理アカウントは別に扱う。`aws:PrincipalOrgID` は管理アカウントのプリンシパルにも入るので、組織 ID を条件にしても管理アカウントからのアクセスは通る。管理アカウントが持つリソースには SCP も RCP もかからない。管理アカウントから来るものを弾きたいときは、組織 ID ではなくアカウント ID（`aws:PrincipalAccount`）を条件にする。
 
 ### 7. 人が入る経路
 
@@ -138,12 +177,13 @@ B のロールを `AssumeRole` する形なら話が変わる。引き受けた�
 - 「SCP で何かを許可できる」は間違い。SCP は上限を下げるだけで、許可はしない。
 - 「アクセスキーを発行して配ればよい」は間違い。ロールで足りる場面が多く、鍵は漏れる前提で扱うものになる。
 - 「拒否が効いていても、許可を足せば直る」は間違い。`Deny` は許可より先に評価されるので、まず `Deny` を探す。
+- 「SCP があれば組織外からのアクセスも止まる」は間違い。SCP が効くのは自組織のアカウントのプリンシパルで、外のアカウントがバケットポリシーで許可されて来る経路には届かない。
+- 「`aws:PrincipalOrgID` の Deny は組織の外だけを弾く」は間違い。AWS のサービスプリンシパルにはこのキーが入らないので、CloudTrail のログ配信のような経路も一緒に止まる。`aws:PrincipalIsAWSService` を条件に足して除外する。
 
 ## 疑問・TODO
 
 - [ ] 同じアカウント内で、境界とリソースベースの許可が競合する例を実際に作って確かめる
 - [ ] ロールの連鎖（role chaining）で有効期限が1時間に縮む挙動を確認する
-- [ ] `aws:PrincipalOrgID` と SCP の使い分けを、組織外アクセスの遮断で整理する
 
 ## 関連ノート
 
@@ -160,3 +200,5 @@ B のロールを `AssumeRole` する形なら話が変わる。引き受けた�
 - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.md
 - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.md
 - https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.md
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.md
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.md
