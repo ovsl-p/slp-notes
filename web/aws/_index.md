@@ -49,3 +49,7 @@
 - [[CI-CD パイプラインと DevSecOps]] — CodePipeline・CodeBuild・CodeDeploy の分担、デプロイ戦略、署名とスキャン、クロスアカウント
 - [[オブザーバビリティの計測と通知]] — CloudWatch・X-Ray・ADOT の分担、Container Insights、クロスアカウントの集約、アラームと自動修復
 - [[運用を自動で回す道具]] — Systems Manager のランブックとパッチ適用、EventBridge Scheduler、スケーリング、自動復旧と安全装置
+
+## 横断
+
+- [[混同しやすいサービスの比較]] — 鍵・接続・保管・権限の4組を、課金の単位と上限の数値で並べる（横断）
