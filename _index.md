@@ -8,6 +8,7 @@
 - [[アロケータの基礎]] — スタックとヒープ、malloc の動き、arena / free list / size class
 - [[Excel の基本操作と VBA]] — 移動・選択・入力のショートカット、VBAの骨格と定番マクロ
 - [[tmux の操作と設定]] — セッションとペインの操作、既定値、設定ファイル、コマンドからの自動化
+- [[Cosmopolitan Libc]] — APE で1ファイルを複数 OS で動かす。VM を挟まない配布の作り方
 
 ## web
 
