@@ -4,7 +4,7 @@ aliases: [tmux, tmux の使い方, tmux.conf, 端末多重化]
 domain: programming
 tags: [tmux, terminal, ssh, cli]
 created: 2026-12-10
-updated: 2026-12-12
+updated: 2026-12-13
 status: growing
 prerequisites: [SSH の基本, シェルの基礎]
 related: []
@@ -143,7 +143,7 @@ send-keys と capture-pane を組むと、対話的なコマンドを外から�
 
 `set -g` は全セッション共通の既定を変える。ウィンドウ範囲の既定は `setw -g`、サーバー範囲の既定は `set -s` で、tmux は option 名から範囲を推測するので `set -g` でも通る。history-limit のような項目は、変えたあとに作ったペインから効く。いま開いているペインの履歴は増えない。
 
-tmux 自体の設定ではないが、`~/.bashrc` に別名を置くと入るのが速い。`-A` は、同じ名前のセッションがあれば作らずに繋ぎ、無ければ作る。何度打っても同じ場所に戻る。
+tmux 自体の設定ではないが、`~/.bashrc` に別名を置くと入るのが速い。何度打っても同じ場所に戻る。
 
 ```
 # tmux: attach to the "up" session, creating it if needed
