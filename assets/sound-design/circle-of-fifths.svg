@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760" viewBox="0 0 760 760">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <circle cx="380" cy="380" r="300" fill="none" stroke="#d5d9e0" stroke-width="1.5"/>
+  <circle cx="380" cy="380" r="212" fill="none" stroke="#eceff3" stroke-width="1"/>
+  <line x1="380.0" y1="80.0" x2="380.0" y2="124.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="380.0" cy="80.0" r="4" fill="#3b6ea5"/>
+  <text x="380.0" y="184.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">C</text>
+  <text x="380.0" y="204.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">—</text>
+  <line x1="530.0" y1="120.2" x2="508.0" y2="158.3" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="530.0" cy="120.2" r="4" fill="#3b6ea5"/>
+  <text x="478.0" y="210.3" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">G</text>
+  <text x="478.0" y="230.3" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♯1</text>
+  <line x1="639.8" y1="230.0" x2="601.7" y2="252.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="639.8" cy="230.0" r="4" fill="#3b6ea5"/>
+  <text x="549.7" y="282.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">D</text>
+  <text x="549.7" y="302.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♯2</text>
+  <line x1="680.0" y1="380.0" x2="636.0" y2="380.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="680.0" cy="380.0" r="4" fill="#3b6ea5"/>
+  <text x="576.0" y="380.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">A</text>
+  <text x="576.0" y="400.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♯3</text>
+  <line x1="639.8" y1="530.0" x2="601.7" y2="508.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="639.8" cy="530.0" r="4" fill="#3b6ea5"/>
+  <text x="549.7" y="478.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">E</text>
+  <text x="549.7" y="498.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♯4</text>
+  <line x1="530.0" y1="639.8" x2="508.0" y2="601.7" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="530.0" cy="639.8" r="4" fill="#3b6ea5"/>
+  <text x="478.0" y="549.7" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">B</text>
+  <text x="478.0" y="569.7" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♯5</text>
+  <line x1="380.0" y1="680.0" x2="380.0" y2="636.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="380.0" cy="680.0" r="4" fill="#3b6ea5"/>
+  <text x="380.0" y="576.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">F♯/G♭</text>
+  <text x="380.0" y="596.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♯6/♭6</text>
+  <line x1="230.0" y1="639.8" x2="252.0" y2="601.7" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="230.0" cy="639.8" r="4" fill="#3b6ea5"/>
+  <text x="282.0" y="549.7" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">D♭</text>
+  <text x="282.0" y="569.7" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♭5</text>
+  <line x1="120.2" y1="530.0" x2="158.3" y2="508.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="120.2" cy="530.0" r="4" fill="#3b6ea5"/>
+  <text x="210.3" y="478.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">A♭</text>
+  <text x="210.3" y="498.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♭4</text>
+  <line x1="80.0" y1="380.0" x2="124.0" y2="380.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="80.0" cy="380.0" r="4" fill="#3b6ea5"/>
+  <text x="184.0" y="380.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">E♭</text>
+  <text x="184.0" y="400.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♭3</text>
+  <line x1="120.2" y1="230.0" x2="158.3" y2="252.0" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="120.2" cy="230.0" r="4" fill="#3b6ea5"/>
+  <text x="210.3" y="282.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">B♭</text>
+  <text x="210.3" y="302.0" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♭2</text>
+  <line x1="230.0" y1="120.2" x2="252.0" y2="158.3" stroke="#eceff3" stroke-width="1"/>
+  <circle cx="230.0" cy="120.2" r="4" fill="#3b6ea5"/>
+  <text x="282.0" y="210.3" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="26" font-weight="600" fill="#1f2430">F</text>
+  <text x="282.0" y="230.3" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#7a8394">♭1</text>
+  <text x="380" y="356" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="34" font-weight="700" fill="#1f2430">五度圏</text>
+  <text x="380" y="392" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#5c6472">右回りで♯が増える</text>
+  <text x="380" y="414" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="15" fill="#5c6472">左回りで♭が増える</text>
+  <text x="380" y="440" text-anchor="middle" font-family="Noto Sans JP,Helvetica,sans-serif" font-size="13" fill="#9aa1ad">隣どうしは5度</text>
+</svg>
