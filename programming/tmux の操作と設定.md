@@ -143,6 +143,15 @@ send-keys と capture-pane を組むと、対話的なコマンドを外から�
 
 `set -g` は全セッション共通の既定を変える。ウィンドウ範囲の既定は `setw -g`、サーバー範囲の既定は `set -s` で、tmux は option 名から範囲を推測するので `set -g` でも通る。history-limit のような項目は、変えたあとに作ったペインから効く。いま開いているペインの履歴は増えない。
 
+tmux 自体の設定ではないが、`~/.bashrc` に別名を置くと入るのが速い。`-A` は、同じ名前のセッションがあれば作らずに繋ぎ、無ければ作る。何度打っても同じ場所に戻る。
+
+```
+# tmux: attach to the "up" session, creating it if needed
+alias tx='tmux new -A -s up'
+```
+
+`alias tmux='tmux new -A -s up'` のように本体を上書きすると、`tmux ls` が `tmux new -A -s up ls` に化けて壊れる。別名を分けるか、引数なしのときだけ差し替える関数にする。
+
 ## 具体例・コード
 
 設定ファイルには次のように書く。
