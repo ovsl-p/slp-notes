@@ -29,7 +29,7 @@ sources:
 
 CodePipeline が流れを管理し、CodeBuild が成果物をビルドし、CodeDeploy が環境へ配布する。検査と署名は途中に挟み、ロールバックは設定とアラームで決める。
 
-## なぜ効くか / どこで使うか
+## 使いどころ
 
 CodePipeline、CodeBuild、CodeDeploy は役割が分かれている。どの段階で何が行われるかを押さえると、構成の抜けを見つけやすい。
 

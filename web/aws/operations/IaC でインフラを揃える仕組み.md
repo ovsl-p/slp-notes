@@ -25,7 +25,7 @@ sources:
 
 IaC は、インフラの構成をコードで宣言し、同じ状態を何度でも再現する方法である。CloudFormation と CDK で作り、Hooks や SCP で止め、StackSets で配る。
 
-## なぜ効くか / どこで使うか
+## 使いどころ
 
 テンプレートに構成を書くと、EC2 や RDS を個別に作って結線する手作業がなくなる。依存関係の解決も CloudFormation が担う。
 
