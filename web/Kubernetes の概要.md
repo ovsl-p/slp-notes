@@ -38,7 +38,7 @@ Kubernetes はこれを宣言的な設定ファイルで扱えるようにする
 | コンテナとイメージ | Kubernetes が動かす対象。イメージは実行環境のスナップショット、コンテナはその実行 |
 | Linux の namespace と cgroups | コンテナの隔離とリソース制限の実体。Kubernetes はその上に乗っているだけ |
 | IP・DNS・ポート | Pod 間通信、Service の名前解決、Ingress の振り分けが全部ここ |
-| プロセスとシグナル | 停止時に SIGTERM を送って猶予後に SIGKILL を送る。graceful shutdown の設計に効く |
+| プロセスとシグナル | 停止時に SIGTERM を送って猶予後に SIGKILL を送る。graceful shutdown の設計に関わる |
 | 宣言的設定と制御ループ | Kubernetes の中心思想。あるべき状態と今の状態を比べて差分を埋める |
 | ロードバランシングの基礎 | Service が何をしているかの理解に必要 |
 
@@ -210,7 +210,7 @@ kubectl rollout undo deploy/web
 
 - [ ] kind で1ノードクラスタを立てて、Deployment のローリング更新を観察する
 - [ ] readiness を外したとき、更新中にどれくらい 502 が出るか測る
-- [ ] HPA（負荷に応じて Pod 数を自動で増減する仕組み）が効く条件を、CPU とレイテンシで比較する
+- [ ] HPA（負荷に応じて Pod 数を自動で増減する仕組み）が働く条件を、CPU とレイテンシで比較する
 - [ ] eBPF ベースの CNI（Cilium）と kube-proxy の違いを整理する
 - [ ] StatefulSet で PostgreSQL を動かす場合の限界を調べる
 

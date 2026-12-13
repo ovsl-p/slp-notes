@@ -17,7 +17,7 @@
 - [[IAM と権限の仕組み]] — ポリシーの評価順、ロールと AssumeRole、境界・SCP・セッション、クロスアカウント
 - [[認証と認可の入口]] — 人・アプリ・利用者の入口（Identity Center、ロール、Cognito、Directory Service）を分ける
 - [[暗号化と秘密情報の管理]] — KMS と CloudHSM（鍵を誰が持つか）、Secrets Manager とパラメータストア、ACM
-- [[組織の統制サービスの違い]] — SCP（ID の上限）・RCP（リソースの上限）・RAM（共有）・Control Tower（土台）を、何に効くかで分ける
+- [[組織の統制サービスの違い]] — SCP（ID の上限）・RCP（リソースの上限）・RAM（共有）・Control Tower（土台）を、何に掛かるかで分ける
 - [[マルチアカウントのガバナンス]] — Organizations、SCP、Control Tower、Identity Center
 - [[検知と監査の違い]] — CloudTrail（記録）・Config（設定の評価）・GuardDuty（脅威の検知）・Security Hub（集約）を、問いで分ける
 - [[監査証拠の提出]] — Artifact（AWS 基盤の証拠）と Audit Manager（自分の利用の証拠）を、証拠の出どころで分ける
