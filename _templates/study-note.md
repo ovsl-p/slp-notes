@@ -1,7 +1,7 @@
 ---
 title: 
 aliases: []
-domain:             # web | math | sound-design | programming
+domain:             # web | math | music-theory | sound-design | programming
 tags: []
 created: 
 updated: 
