@@ -36,6 +36,8 @@ Open Music Theory（Version 2）を典拠にしたノート。本の章順では
 
 材料を出して確認を取り、Claude Code（Sonnet）に本文を書かせ、リンク・配置・コミットはこちらで持つ。和声の解析のように判断が要る場面だけOpusを使う。
 
+音名とコード記号は `C#` や `Eb` のようにキーボードで打てる文字で書く。`♯` と `♭` は使わない（`Ebb` のようなダブルフラットも崩れない）。
+
 ## 出典
 
 - Open Music Theory Version 2: https://viva.pressbooks.pub/openmusictheory/

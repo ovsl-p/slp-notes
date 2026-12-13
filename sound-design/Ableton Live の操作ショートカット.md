@@ -4,7 +4,7 @@ aliases: [Ableton Live の操作ショートカット, Live 12 トランスポ�
 domain: sound-design
 tags: [ableton, live, shortcut, workflow, transport, tracks, devices, browser, comping]
 created: 2026-11-26
-updated: 2026-11-29
+updated: 2026-12-14
 status: growing
 prerequisites: [Ableton Live 12 の画面構成（Session / Arrangement / Clip / Device）]
 related: ["[[Ableton Live の視点操作ショートカット]]", "[[MIDI クリップの打ち込みショートカット]]"]
@@ -22,9 +22,9 @@ sources:
 
 ## 使いどころ
 
-曲を組む流れは、聴く、止める、録る、音を足す、音色を選ぶ、まとめる、の繰り返しになる。この流れの各段にキーがあると、マウスでメニューを開く回数が減る。
+曲を組む流れは、聴く、止める、録る、音を足す、音色を選ぶ、まとめる、の繰り返しだ。この流れの各段にキーがあると、マウスでメニューを開く回数が減る。
 
-手数が減るのは、止めた位置から続きを聴く `Shift` + `Space`、選択の終わりで止める `Ctrl` + `Space`、プラグイン画面の一括表示、テイクの差し替えになる。
+手数が減るのは、止めた位置から続きを聴く `Shift` + `Space`、選択の終わりで止める `Ctrl` + `Space`、プラグイン画面の一括表示、テイクの差し替えといった操作だ。
 
 ## 前提となる知識
 

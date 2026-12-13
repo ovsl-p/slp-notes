@@ -4,7 +4,7 @@ aliases: [tmux, tmux の使い方, tmux.conf, 端末多重化]
 domain: programming
 tags: [tmux, terminal, ssh, cli]
 created: 2026-12-10
-updated: 2026-12-13
+updated: 2026-12-14
 status: growing
 prerequisites: [SSH の基本, シェルの基礎]
 related: []
@@ -21,7 +21,7 @@ tmux は、SSH が切れても端末の作業を残せる多重化ツール。�
 
 ## 使いどころ
 
-利点の理由は、プロセスがサーバー側で生き続けることにある。ssh が切れても、長時間のビルドやログ追尾は止まらない。
+利点は、プロセスがサーバー側で生き続けることにある。ssh が切れても、長時間のビルドやログ追尾は止まらない。
 
 使う場所は SSH 先のサーバーが中心になる。1つの接続の中でウィンドウやペインを分けられるので、作業の切り替えにも向く。
 

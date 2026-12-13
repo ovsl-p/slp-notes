@@ -4,7 +4,7 @@ aliases: [Cosmopolitan, Cosmopolitan Libc, APE, Actually Portable Executable, co
 domain: programming
 tags: [c, portable, binary, toolchain]
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-14
 status: growing
 related: []
 sources:
@@ -67,7 +67,7 @@ cosmocc -O2 hello.c -o hello.com
 ./hello.com
 ```
 
-`hello.com` は Linux でも macOS でも Windows でも動く。拡張子は何でもよく、`.com` は慣習でしかない。
+`hello.com` は Linux でも macOS でも Windows でも動く。中身は同じで、変わるのは名前だけだ。Linux と macOS は拡張子を見ないが、Windows の cmd や PowerShell から起動するには `.com` か `.exe` が要る。
 
 ape を読み込む側の例として、llamafile はモデルの重みを同じ zip に詰めている。実行すると自分自身から重みを取り出して推論するので、Python も CUDA も入れずに動く。
 
