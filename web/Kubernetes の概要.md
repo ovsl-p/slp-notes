@@ -197,14 +197,14 @@ kubectl rollout undo deploy/web
 
 ## つまずきポイント
 
-- `CrashLoopBackOff`。起動して落ちるを繰り返している状態で、`kubectl logs --previous` で前回のログを見る。
-- `ImagePullBackOff`。イメージ名の誤り、レジストリの認証、ネットワークの遮断が原因になる。
-- Service に繋がらない。セレクタのラベル不一致、`targetPort` の誤り、readiness が通っていないことが多い。`kubectl get endpoints <svc>` が空ならラベルを疑う。
-- Pod が Pending になる。リソース不足、taints、PVC がバインドされないことが原因になる。
-- OOMKilled。limits を超えた状態で、メモリの実測値を見てから決める。
-- `kubectl apply` したのに反映されない。namespace の指定漏れ（`-n`）や、immutable なフィールドの変更が原因になる。
-- Ingress を作ったのに 404 になる。Ingress controller が入っていないか、class の指定が漏れている。
-- 全部 latest タグにする。どのバージョンが動いているか分からなくなるので、タグは固定する。
+- 「`CrashLoopBackOff` はイメージの問題」は間違い。起動して落ちるを繰り返している状態なので、`kubectl logs --previous` で前回のログを見る。
+- 「`ImagePullBackOff` はアプリの設定の問題」は間違い。イメージ名の誤り、レジストリの認証、ネットワークの遮断が原因になる。
+- 「Service に繋がらないのはネットワークの障害」は間違い。セレクタのラベル不一致、`targetPort` の誤り、readiness が通っていないことが多い。`kubectl get endpoints <svc>` が空ならラベルを疑う。
+- 「Pending はスケジューラの不具合」は間違い。リソース不足、taints、PVC がバインドされないことが原因になる。
+- 「OOMKilled は limits を上げれば直る」は間違い。まずメモリの実測値を見てから決める。
+- 「`kubectl apply` すれば必ず反映される」は間違い。namespace の指定漏れ（`-n`）や、immutable なフィールドの変更で通らないことがある。
+- 「Ingress を作れば公開される」は間違い。Ingress controller が入っていないか、class の指定が漏れている。
+- 「全部 latest タグでよい」は間違い。どのバージョンが動いているか分からなくなるので、タグは固定する。
 
 ## 疑問・TODO
 
