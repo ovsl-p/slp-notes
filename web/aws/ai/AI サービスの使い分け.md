@@ -4,7 +4,7 @@ aliases: [AWS の AI サービスの使い分け, AWS の AI と ML の違い, B
 domain: web
 tags: [aws, ai, generative-ai, bedrock, sagemaker, rag, agents, agentcore, guardrails, sap-c03]
 created: 2026-11-20
-updated: 2026-12-13
+updated: 2026-12-15
 status: growing
 prerequisites: [基盤モデルとトークン, ベクトル検索]
 related: ["[[疎結合の部品の違い]]", "[[コンピューティングサービスの違い]]", "[[IAM と権限の仕組み]]", "[[暗号化と秘密情報の管理]]"]
@@ -33,6 +33,10 @@ sources:
   - https://aws.amazon.com/bedrock/pricing/
   - https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.md
   - https://docs.aws.amazon.com/prescriptive-guidance/latest/choosing-an-aws-vector-database-for-rag-use-cases/vector-db-options.html
+  - https://aws.amazon.com/aws-cost-management/ai-cost-governance/
+  - https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/
+  - https://aws.amazon.com/quick/
+  - https://kiro.dev/
 ---
 
 # AI サービスの使い分け
@@ -227,3 +231,7 @@ RAG には2つの検査が使える。文脈グラウンディング検査は、
 - https://aws.amazon.com/bedrock/pricing/
 - https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.md
 - https://docs.aws.amazon.com/prescriptive-guidance/latest/choosing-an-aws-vector-database-for-rag-use-cases/vector-db-options.html
+- https://aws.amazon.com/aws-cost-management/ai-cost-governance/
+- https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/
+- https://aws.amazon.com/quick/
+- https://kiro.dev/
