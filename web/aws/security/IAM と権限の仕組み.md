@@ -4,13 +4,14 @@ aliases: [IAM と権限の仕組み, IAM, ポリシー評価, AssumeRole, 権限
 domain: web
 tags: [aws, iam, security, policy, sts, federation]
 created: 2026-11-15
-updated: 2026-12-13
+updated: 2026-12-14
 status: growing
 prerequisites: [認証と認可の違い, JSON の読み方, 一時認証情報という考え方]
 related: ["[[マルチアカウントのガバナンス]]", "[[VPC とネットワークの基礎]]", "[[つなぎ方の選択]]", "[[暗号化と秘密情報の管理]]"]
 sources:
   - https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.md
   - https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.md
+  - https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.md
   - https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.md
   - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.md
   - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.md
@@ -93,6 +94,61 @@ SCP、RCP、権限の境界、セッションポリシーはどれも、許可�
 
 SCP が組織の外からのリソースベースの許可を止められないのは、SCP が掛かるのがそのアカウントのプリンシパルだけだからである。リソース側から上限をかけるのが RCP（resource control policy）で、そのアカウントのリソースへの操作に、呼び出し元がどこにいても上限をかける。同じアカウントのプリンシパルからの操作にも掛かるが、管理アカウントのリソース、サービスリンクロール、AWS マネージドの KMS キーは対象外になる。かかるのは、S3、STS、KMS、SQS、Secrets Manager など対応しているサービスだけになる。
 
+#### 同じアカウント内で、境界とリソースベースの許可が競合する例
+
+同じアカウントでも、バケットポリシーの Principal（許可の対象を指定する欄）をロールの ARN にするか、ロールセッションの ARN にするかで、権限の境界の暗黙の拒否が掛かるかどうかが変わる。
+
+セットアップは次のとおり。アカウント 123456789012 のロール app-role に、ec2:* だけを許可する権限の境界を付ける。ロールのアイデンティティポリシーは s3:GetObject を許可しているが、境界は許可していない。バケット example-bucket のバケットポリシーでは s3:GetObject を許可する。
+
+| バケットポリシーの Principal | 境界の暗黙の拒否 | s3:GetObject の結果 |
+|---|---|---|
+| ロールの ARN（arn:aws:iam::123456789012:role/app-role） | 掛かる | AccessDenied |
+| ロールセッションの ARN（arn:aws:sts::123456789012:assumed-role/app-role/my-session） | 掛からない | 取得できる |
+| どちらでも、境界に s3:GetObject の明示的な Deny を足した場合 | 明示的な拒否を先に評価する | AccessDenied |
+
+ロールを引き受けてリクエストを出す主体は、実際にはロールの ARN ではなくロールセッションの ARN である。リソースベースのポリシーがロールの ARN に許可した場合、その許可は境界の暗黙の拒否で止まる。セッションの ARN に許可した場合は、セッションに直接許可したことになり、境界の暗黙の拒否では止まらない。
+
+1つ目は、ロールの ARN に許可するバケットポリシーである。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::123456789012:role/app-role"
+      },
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
+    }
+  ]
+}
+```
+
+2つ目は、1つ目の Principal だけをセッションの ARN に差し替えたものだ。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:sts::123456789012:assumed-role/app-role/my-session"
+      },
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
+    }
+  ]
+}
+```
+
+境界で確実に止めたいなら、境界のポリシーに Deny を明示する。暗黙の拒否はセッションの ARN への許可に届かないが、明示的な Deny はどのポリシータイプでも先に評価されて拒否になる。SCP（組織全体に上限をかけるポリシー）に書いた明示的な Deny も同じように掛かる。
+
+セッションの ARN を使うには制約がある。ARN には AssumeRole のときに付けるセッション名が入るので、Principal に書くにはセッション名を固定する運用が要る。AWS はリソースベースのポリシーの Principal には、セッションの ARN よりロールの ARN を書くことを勧めている。
+
+`### 2` の「同じアカウントならアイデンティティかリソースのポリシー片方で足りる」は、許可が合わさるかどうかの話だった。ここで見ているのは、合わさった許可に境界が掛かるかどうかであり、論点が違う。
 ### 5. クロスアカウントの2方向ルール
 
 アカウントをまたぐときは、両側で許可が要る。
@@ -182,7 +238,7 @@ SCP が縛るのは自組織のアカウントのプリンシパルで、外か�
 
 ## 疑問・TODO
 
-- [ ] 同じアカウント内で、境界とリソースベースの許可が競合する例を実際に作って確かめる
+- [ ] 本文の境界とリソースベースの許可の競合例を、実アカウントで作って結果を確かめる
 - [ ] ロールの連鎖（role chaining）で有効期限が1時間に縮む挙動を確認する
 
 ## 関連ノート
@@ -196,6 +252,7 @@ SCP が縛るのは自組織のアカウントのプリンシパルで、外か�
 
 - https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.md
 - https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.md
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.md
 - https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.md
 - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.md
 - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.md
