@@ -126,8 +126,8 @@ Windows のキーで書く。Mac は Ctrl が Cmd、Alt が Option になるが�
 - 通常層のホーム段（11-15）: `Shift`、`Ctrl` + `C`、`Ctrl` + `V`、`Ctrl` + `D`、`Ctrl` + `Z`
 - 通常層の下段（16-19）: `Ctrl`、`Ctrl` + `A`、`Ctrl` + `S`、`Ctrl` + `E`
 - 通常層の上の段（01-05）: `O`（メトロノーム）、`F9`（録音）、`Ctrl` + `Shift` + `F9`（セッション録音）、`Ctrl` + `Shift` + `M`（MIDI クリップ作成）、`Tab`
-- 通常層の2段目: 06-08 に `Ctrl` + `1` / `2` / `3`（グリッド）、10 に `Delete`
-- HyperShift 層: 02 `Ctrl` + `Y`、03 `B`（描画）、08 `Ctrl` + `Shift` + `U`、19 `Ctrl` + `U`
+- 通常層の2段目: 06-08 に `Ctrl` + `1` / `2` / `3`（グリッド）、09 に `Ctrl` + `J`（クリップに統合）、10 に `Delete`
+- HyperShift 層: 03 `B`（描画）、08 `Ctrl` + `Shift` + `U`、15 `Ctrl` + `Y`（やり直す）、17 `Ctrl` + `Shift` + `T`（MIDI トラック挿入）、18 `Ctrl` + `T`（Audio トラック挿入）、19 `Ctrl` + `U`
 
 `Ctrl` と `Shift` は、ノートやクリップを修飾キー付きでクリック選択するため、単体で押せる位置に置く。`Ctrl` + `D` と `Delete` は独立して押せる場所にある。
 
