@@ -4,7 +4,7 @@ aliases: [AWS の AI サービスの使い分け, AWS の AI と ML の違い, B
 domain: web
 tags: [aws, ai, generative-ai, bedrock, sagemaker, rag, agents, agentcore, guardrails, sap-c03]
 created: 2026-11-20
-updated: 2026-11-25
+updated: 2026-12-13
 status: growing
 prerequisites: [基盤モデルとトークン, ベクトル検索]
 related: ["[[疎結合の部品の違い]]", "[[コンピューティングサービスの違い]]", "[[IAM と権限の仕組み]]", "[[暗号化と秘密情報の管理]]"]
@@ -74,6 +74,8 @@ sources:
 | 自社データを根拠にする | Bedrock ナレッジベース | 社内文書を根拠に答えさせたい |
 | 道具を使わせる | Bedrock AgentCore | 申請や検索の操作をモデルに実行させたい |
 | 入出力を検査する | Bedrock Guardrails | 不適切な内容や個人情報を止めたい |
+
+この6つは、自前の仕組みを組むときの選択肢。AWS が用意した完成品として、業務向けの AWS Quick と、開発向けの Kiro がある。Quick はチャットから文書や表計算、ダッシュボードを作り、調査を任せられるワークスペース。Kiro は仕様から実装までを回すエージェント型の IDE。どちらも中でモデルを呼ぶので、支出は AI コストガバナンスの同じ画面に並ぶ。
 
 ### 2. Bedrock でモデルを借りる
 
