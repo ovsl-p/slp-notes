@@ -208,11 +208,11 @@ kubectl rollout undo deploy/web
 
 ## 疑問・TODO
 
-- [ ] kind で1ノードクラスタを立てて、Deployment のローリング更新を観察する
-- [ ] readiness を外したとき、更新中にどれくらい 502 が出るか測る
-- [ ] HPA（負荷に応じて Pod 数を自動で増減する仕組み）が働く条件を、CPU とレイテンシで比較する
-- [ ] eBPF ベースの CNI（Cilium）と kube-proxy の違いを整理する
-- [ ] StatefulSet で PostgreSQL を動かす場合の限界を調べる
+- [ ] （実機）kind で1ノードクラスタを立てて、Deployment のローリング更新を観察する
+- [ ] （実機）readiness を外したとき、更新中にどれくらい 502 が出るか測る
+- [ ] （実機）HPA（負荷に応じて Pod 数を自動で増減する仕組み）が働く条件を、CPU とレイテンシで比較する
+- [ ] （調べる）eBPF ベースの CNI（Cilium）と kube-proxy の違いを整理する
+- [ ] （調べる）StatefulSet で PostgreSQL を動かす場合の限界を調べる
 
 ## 関連ノート
 

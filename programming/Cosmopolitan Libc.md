@@ -81,8 +81,8 @@ ape を読み込む側の例として、llamafile はモデルの重みを同じ
 
 ## 疑問・TODO
 
-- [ ] llamafile が重みを zip から読むときのメモリ配置を、実際に1ファイル作って確認する。
-- [ ] Cosmopolitan でビルドした SQLite が Windows でファイルロックをどう解決しているかを追う。
+- [ ] （実機）llamafile が重みを zip から読むときのメモリ配置を、実際に1ファイル作って確認する。
+- [ ] （調べる）Cosmopolitan でビルドした SQLite が Windows でファイルロックをどう解決しているかを追う。
 
 ## 関連ノート
 

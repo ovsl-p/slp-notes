@@ -142,8 +142,8 @@ const bucket = new s3.Bucket(this, 'Data', {
 
 ## 疑問・TODO
 
-- [ ] Hooks と Config ルールを同じ要件に両方入れる場合の使い分けを整理する
-- [ ] StackSets で一部のアカウントだけ失敗したときの扱いを確認する
+- [ ] （調べる）Hooks と Config ルールを同じ要件に両方入れる場合の使い分けを整理する
+- [ ] （調べる）StackSets で一部のアカウントだけ失敗したときの扱いを確認する
 
 ## 関連ノート
 
