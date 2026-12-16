@@ -146,9 +146,11 @@ send-keys と capture-pane を組むと、対話的なコマンドを外から�
 tmux 自体の設定ではないが、`~/.bashrc` に別名を置くと入るのが速い。何度打っても同じ場所に戻る。
 
 ```
-# tmux: attach to the "up" session, creating it if needed
-alias tx='tmux new -A -s up'
+# tmux: attach to the "up" session, creating it if needed. `tx work` picks another name.
+tx() { tmux new -A -s "${1:-up}"; }
 ```
+
+引数なしで打つと `up` に繋ぐ。`tx work` のように名前を付けると、その名前のセッションを作るか繋ぐ。alias は引数を受け取れないので、名前に応じて変えるなら関数にする。
 
 `alias tmux='tmux new -A -s up'` のように本体を上書きすると、`tmux ls` が `tmux new -A -s up ls` に化けて壊れる。別名を分けるか、引数なしのときだけ差し替える関数にする。
 
