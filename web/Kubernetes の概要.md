@@ -4,7 +4,7 @@ aliases: [Kubernetes の概要, Kubernetes, k8s, クバネティス, コンテ�
 domain: web
 tags: [kubernetes, container, orchestration, infra, declarative, devops]
 created: 2026-11-14
-updated: 2026-11-14
+updated: 2026-12-17
 status: growing
 prerequisites: [コンテナとイメージ, Linux の namespace と cgroups, IP と DNS とポート, プロセスとシグナル, 宣言的設定と制御ループ, ロードバランシングの基礎]
 related: ["[[WebSocket の仕組み]]"]
@@ -12,6 +12,10 @@ sources:
   - Kubernetes Documentation（https://kubernetes.io/docs/）
   - Kubernetes API Reference（https://kubernetes.io/docs/reference/kubernetes-api/）
   - "Kubernetes Up & Running（Burns, Beda, Hightower）"
+  - https://docs.cilium.io/en/stable/network/kubernetes/intro/
+  - https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/
+  - https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+  - https://cloudnative-pg.io/docs/1.28/controller/
 ---
 
 # Kubernetes の概要
@@ -110,6 +114,10 @@ Service はラベルセレクタで Pod を選ぶ。IP ではなくラベルで�
 
 Ingress は HTTP のルーティングで、パスやホスト名で振り分ける。ただし Ingress リソース自体は設定の宣言にすぎず、実際に動かすには Ingress controller（Traefik、AWS Load Balancer Controller、F5 の NGINX Ingress Controller など）が別途必要になる。コミュニティ版の ingress-nginx は2026年3月で保守が終了しており、新規に選ぶなら Gateway API か上記の実装が候補になる。
 
+#### kube-proxy と Cilium
+
+kube-proxy は各ノードで Service と Endpoint を見て、iptables（または IPVS）にルールを書く。Cilium は同じ Service 抽象を eBPF マップで実装し、east-west は `connect()` 時点の socket-LB で書き換えるので、パケットごとの NAT を避けられる。Cilium の kube-proxy replacement は ClusterIP、NodePort、LoadBalancer、externalIPs、HostPort を担当でき、iptables の kube-proxy を外して運用できる。両方を同時に動かすと独立に動くので、置き換えるなら片方に揃える。
+
 ### 6. 設定と秘密
 
 ConfigMap は設定値を環境変数やファイルとして注入する。Secret はパスワードやトークンを扱うが、中身は base64 で符号化されているだけで暗号化ではない。etcd の暗号化や外部の秘密管理（Vault、Sealed Secrets など）と組み合わせて使う。
@@ -126,7 +134,11 @@ requests を書かないと、ノードが詰まってから OOM や Evicted で
 
 Volume は Pod にマウントする記憶領域で、emptyDir は Pod の寿命と同じになる。PersistentVolume と PVC（PersistentVolumeClaim、ストレージの要求）でストレージを抽象化し、StorageClass（ストレージの種類を定義したもの）で動的な確保を指定する。
 
-StatefulSet は、データベースのように名前とディスクが固定の Pod を扱う。ステートフルなものは Kubernetes が苦手な領域で、マネージド DB を使う判断も普通になる。
+StatefulSet は、データベースのように名前とディスクが固定の Pod を扱う。ステートフルなものは Kubernetes が苦手な領域で、マネージド DB を使う判断も普通である。
+
+#### StatefulSet で PostgreSQL を動かす限界
+
+Kubernetes の公式は、縮小しても PVC を消さない、削除時の終了順を保証しない、Headless Service は自分で作る、既定の Rolling Update が途中で止まると手で直す、と書く。これらはディスクとホスト名を固定するだけで、PostgreSQL の primary と replica、昇格、WAL と PGDATA の一貫性は扱わない。CloudNativePG は StatefulSet を使わず独自コントローラにした理由として、PVC のリサイズ、役割ごとの更新順、WAL 用 PVC を消したあとの再作成で壊れる点を挙げる。本番の HA はオペレータかマネージド DB に寄せる。
 
 ### 9. ヘルスチェック
 
@@ -205,14 +217,14 @@ kubectl rollout undo deploy/web
 - 「`kubectl apply` すれば必ず反映される」は間違い。namespace の指定漏れ（`-n`）や、immutable なフィールドの変更で通らないことがある。
 - 「Ingress を作れば公開される」は間違い。Ingress controller が入っていないか、class の指定が漏れている。
 - 「全部 latest タグでよい」は間違い。どのバージョンが動いているか分からなくなるので、タグは固定する。
+- 「Cilium を入れれば kube-proxy と併用してよい」は間違い。両方あると独立に動く。置き換えるなら kube-proxy を外す。
+- 「StatefulSet の replicas を3にすれば PostgreSQL の HA になる」は間違い。Sticky な名前と PVC は揃うが、昇格と複製はアプリ側かオペレータの仕事である。
 
 ## 疑問・TODO
 
 - [ ] （実機）kind で1ノードクラスタを立てて、Deployment のローリング更新を観察する
 - [ ] （実機）readiness を外したとき、更新中にどれくらい 502 が出るか測る
 - [ ] （実機）HPA（負荷に応じて Pod 数を自動で増減する仕組み）が働く条件を、CPU とレイテンシで比較する
-- [ ] （調べる）eBPF ベースの CNI（Cilium）と kube-proxy の違いを整理する
-- [ ] （調べる）StatefulSet で PostgreSQL を動かす場合の限界を調べる
 
 ## 関連ノート
 
@@ -222,4 +234,8 @@ kubectl rollout undo deploy/web
 
 - Kubernetes Documentation: https://kubernetes.io/docs/
 - Kubernetes API Reference: https://kubernetes.io/docs/reference/kubernetes-api/
+- Cilium, Kubernetes networking intro: https://docs.cilium.io/en/stable/network/kubernetes/intro/
+- Cilium, Kubernetes Without kube-proxy: https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/
+- Kubernetes, StatefulSets: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
+- CloudNativePG, Custom Pod Controller: https://cloudnative-pg.io/docs/1.28/controller/
 - Burns, Beda, Hightower, *Kubernetes Up & Running*
