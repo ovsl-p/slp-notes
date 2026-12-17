@@ -4,7 +4,7 @@ aliases: [WebSocket の仕組み, WebSocket, websocket, ws, wss, WebSocket プ�
 domain: web
 tags: [websocket, http, tcp, realtime, protocol, rfc6455, framing, browser]
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-17
 status: growing
 prerequisites: [TCP とソケット, HTTP/1.1 のメッセージ形式, ステータスコード 101, バイトオーダー, base64 と SHA-1, フレーミング, 全二重通信とバックプレッシャー, TLS, イベントループと非同期 I/O]
 related: []
@@ -12,6 +12,11 @@ sources:
   - RFC 6455, The WebSocket Protocol
   - RFC 7692, Compression Extensions for WebSocket (permessage-deflate)
   - RFC 8441, Bootstrapping WebSockets with HTTP/2
+  - nginx, WebSocket proxying
+  - nginx ticket 1992, Websocket over HTTP/2 support
+  - Node.js HTTP/2 (Extended CONNECT)
+  - Apache mod_proxy_wstunnel
+  - MDN EventSource
   - MDN Web Docs, WebSocket API
   - WHATWG HTML Living Standard, Web sockets
 ---
@@ -208,6 +213,10 @@ opcode：
 
 「HTTP/2 だから WebSocket が速くなる」わけではない。接続の多重化と WebSocket は別の話。
 
+#### RFC 8441 の対応状況
+
+RFC 8441 は、HTTP/2 の SETTINGS_ENABLE_CONNECT_PROTOCOL と `:protocol = websocket` 付き CONNECT で、1本のストリームを WebSocket のトンネルにする。Node.js の `http2` は Extended CONNECT を文書化している。nginx の公式手順は HTTP/1.1 の Upgrade トンネル（101）であり、チケット 1992 では RFC 8441 の CONNECT を HTTP/1.1 Upgrade に翻訳する実装は需要がなければ進めないと書かれている。Apache の WebSocket プロキシも HTTP/1.1 の Upgrade（2.4.47 以降は `mod_proxy_http`、以前は `mod_proxy_wstunnel`）で、`mod_proxy_http2` は RFC 8441 を書いていない。終端する経路が RFC 8441 を話さなければ、ブラウザは HTTP/1.1 の別接続へ落とす。
+
 ### 9. セキュリティ
 
 - `Origin` をサーバで検証する。ブラウザは Cookie を付けてハンドシェイクを送るので、検証しないとクロスサイト WebSocket ハイジャック（CSRF の WebSocket 版）になる
@@ -223,6 +232,10 @@ opcode：
 - アイドルタイムアウトに注意。プロキシや LB が数十秒〜数分で切るので、ping/pong で心拍を打つ（サーバ主導。ブラウザの JS API からは ping を送れない）
 - 再接続は自前で実装する。指数バックオフ + ジッタ、切断中のメッセージはキューに積む
 - バックプレッシャー: 送る速度が回線を超えるとバッファが膨らむ。ブラウザは `bufferedAmount` しか見られないので、アプリ側で「ACK が返るまで次の塊を送らない」などの制御を入れる
+
+#### HTTP/1.1 の6本制限との関係
+
+MDN の EventSource は、HTTP/1.1 ではブラウザ＋ドメインあたり開いた接続が6本に限られ、タブをまたいで共有されると書く。HTTP/2 なら同時ストリーム数はサーバと交渉し、既定は100。SSE はこの枠を食う。WebSocket は Upgrade のあと HTTP ではなくなるので、SSE と同じ「開いた HTTP 接続」としては数えない。HTTP/1.1 では接続1本につき WebSocket 1本なので、タブを増やすと TCP が増える。RFC 8441 で HTTP/2 ストリームに載せると、同じ TCP を通常の HTTP と共有できる。
 
 ## 具体例・コード
 
@@ -337,12 +350,12 @@ connect();
 - 「`Origin` を見なくても安全」は間違い。Cookie 認証と組み合わせると、他サイトから接続される。
 - 「接続時に認可すれば十分」は間違い。操作ごとに権限を見る。
 - 「1接続1スレッドで十分」は間違い。数千接続で破綻する。イベントループ（Node / asyncio / Go / Rust の非同期）で受ける。
+- 「HTTP/2 を終端していれば WebSocket も同じ接続に乗る」は間違い。nginx と Apache の公式手順は HTTP/1.1 の Upgrade で、RFC 8441 の Extended CONNECT は別経路。
+- 「WebSocket も SSE と同じ6本制限を食う」は間違い。SSE は開いた HTTP 接続として数える。WebSocket は Upgrade 後に HTTP ではなく、HTTP/1.1 では接続1本につき1本になる点が問題になる。
 
 ## 疑問・TODO
 
 - [ ] （実機）permessage-deflate を有効にしたときの CPU とレイテンシを実測（小メッセージ多め／大きめで比較）
-- [ ] （調べる）RFC 8441（HTTP/2 上の WebSocket）の対応状況を主要サーバで確認
-- [ ] （調べる）ブラウザの同時接続数上限（HTTP/1.1 の 6 本制限）と WebSocket の関係を整理
 - [ ] （実機）10万接続を想定したときの OS 側チューニング（ulimit、epoll、ソケットバッファ）
 - [ ] （実機）WebTransport との使い分け（音声・ゲームでの実測）
 
@@ -357,5 +370,10 @@ connect();
 - RFC 6455, *The WebSocket Protocol*: https://www.rfc-editor.org/rfc/rfc6455
 - RFC 7692, *Compression Extensions for WebSocket*: https://www.rfc-editor.org/rfc/rfc7692
 - RFC 8441, *Bootstrapping WebSockets with HTTP/2*: https://www.rfc-editor.org/rfc/rfc8441
+- nginx, WebSocket proxying: https://nginx.org/en/docs/http/websocket.html
+- nginx ticket 1992, Websocket over HTTP/2 support: https://trac.nginx.org/nginx/ticket/1992
+- Node.js, HTTP/2 (Extended CONNECT / RFC 8441): https://nodejs.org/api/http2.html
+- Apache, mod_proxy_wstunnel: https://httpd.apache.org/docs/2.4/mod/mod_proxy_wstunnel.html
+- MDN, EventSource: https://developer.mozilla.org/en-US/docs/Web/API/EventSource
 - MDN Web Docs, *WebSocket API*: https://developer.mozilla.org/docs/Web/API/WebSockets_API
 - WHATWG HTML Living Standard, *Web sockets*: https://html.spec.whatwg.org/multipage/web-sockets.html
