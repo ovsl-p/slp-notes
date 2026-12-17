@@ -4,7 +4,7 @@ aliases: [IaC でインフラを揃える仕組み, Infrastructure as Code, Clou
 domain: web
 tags: [aws, iac, cloudformation, cdk, stacks, governance, sap-c03]
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-17
 status: growing
 prerequisites: [IAM の基本, マルチアカウントの考え方]
 related: ["[[マルチアカウントのガバナンス]]", "[[組織の統制サービスの違い]]", "[[暗号化と秘密情報の管理]]", "[[検知と監査の違い]]"]
@@ -17,6 +17,8 @@ sources:
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.md
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.md
   - https://docs.aws.amazon.com/cdk/v2/guide/languages.md
+  - https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_turn-on-proactive-rules.md
+  - https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-concepts.md
 ---
 
 # IaC でインフラを揃える仕組み
@@ -79,6 +81,14 @@ Aspects は、たとえば全バケットに暗号化を強制する用途に使
 
 Config ルールは止めずに、デプロイ済みのリソースを評価して検知する。検知と監査の整理は [[検知と監査の違い]] を参照する。
 
+#### Hooks と Config ルールを同じ要件に入れるとき
+
+同じ「暗号化のないバケットを作らせない」でも、働く段階が違う。Hooks は CloudFormation の作成・更新・削除の直前に検査し、FAIL ならその操作を止める。WARN なら警告だけ出して進める。コンソールや CLI から CloudFormation を通さずに作ったリソースには届かない。
+
+Config ルールはデプロイ済みのリソースを継続的に評価する。プロアクティブ評価を足すと、`StartResourceEvaluation` でデプロイ前にも同じルールを試せる。止めはせず、結果は NON_COMPLIANT として残る。自動修復を付けると、非準拠のあとで Systems Manager の Automation が直す。
+
+止めたいなら Hooks、作ったあとのずれと修復を追うなら Config ルール。両方置くと、テンプレート経由の作成は手前で止まり、抜けたリソースは Config が拾う。
+
 ### 3. シークレットをテンプレートに書かない
 
 動的参照を使うと、テンプレートに秘密を書かずに済む。値はデプロイ時に取得される。
@@ -101,6 +111,12 @@ StackSets は、管理者アカウントから1つのテンプレートで、複
 | 自己管理 | 自分で IAM ロールを用意する |
 
 Organizations と連携するモデルなら、新規アカウントへの自動配備もできる。
+
+#### 一部のアカウントだけ失敗したとき
+
+失敗の許容（Failure tolerance）はリージョンごとに数える。そのリージョンで失敗したスタックの数が許容を超えると、そのリージョンの操作は FAILED になり、残りのリージョンへは進まない。許容内なら操作全体は SUCCEEDED のまま、失敗したスタックインスタンスは OUTDATED になる。失敗件数は操作の StatusDetails で確認する。
+
+失敗したインスタンスは、原因を直して同じテンプレートで操作をやり直す。テンプレートの更新は StackSet 全体に及び、一部のスタックだけ別テンプレートにはできない。
 
 ## 具体例・コード
 
@@ -139,11 +155,10 @@ const bucket = new s3.Bucket(this, 'Data', {
 - 「SCP はテンプレートの中身を検査する」は間違い。SCP はメンバーアカウントのプリンシパルに操作の上限をかける。管理アカウントとサービスリンクロールには効かない。
 - 「動的参照はリソース名にも使ってよい」は間違い。主識別子に使うと、平文の値がスタックの出力などに現れることがある。
 - 「StackSets は自己管理の権限モデルでも、新規アカウントに自動で配備できる」は間違い。自動配備は、Organizations と連携するサービス管理の権限モデルでだけ使える。
+- 「Hooks があれば Config ルールは要らない」は間違い。Hooks は CloudFormation の操作を手前で止める。コンソールから直接作ったリソースや、作ったあとのずれは Config ルールが拾う。
+- 「一部のアカウントが失敗したら StackSet 全体が巻き戻る」は間違い。失敗の許容内なら操作は SUCCEEDED のままで、失敗したスタックインスタンスだけ OUTDATED になる。
 
 ## 疑問・TODO
-
-- [ ] （調べる）Hooks と Config ルールを同じ要件に両方入れる場合の使い分けを整理する
-- [ ] （調べる）StackSets で一部のアカウントだけ失敗したときの扱いを確認する
 
 ## 関連ノート
 
@@ -162,3 +177,5 @@ const bucket = new s3.Bucket(this, 'Data', {
 - https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.md
 - https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.md
 - https://docs.aws.amazon.com/cdk/v2/guide/languages.md
+- https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_turn-on-proactive-rules.md
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-concepts.md
