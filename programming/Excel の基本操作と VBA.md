@@ -4,13 +4,16 @@ aliases: [Excel の基本操作と VBA, Excel, エクセル, VBA, マクロ, Exc
 domain: programming
 tags: [excel, vba, shortcut, spreadsheet, office]
 created: 2026-11-14
-updated: 2026-11-15
+updated: 2026-12-17
 status: growing
 prerequisites: [セル参照と数式, 相対参照と絶対参照, ワークシートとブックの違い]
 related: []
 sources:
   - Microsoft サポート（Excel のキーボード ショートカット）
   - Microsoft Learn（VBA リファレンス）
+  - https://learn.microsoft.com/en-us/office/vba/api/excel.listobject
+  - https://learn.microsoft.com/en-us/office/vba/api/excel.listrows.add
+  - https://learn.microsoft.com/en-us/office/vba/api/excel.listobject.databodyrange
 ---
 
 # Excel の基本操作と VBA
@@ -169,6 +172,8 @@ Sub 全シートを集計()
 End Sub
 ```
 
+テーブル（`ListObject`）を使うと、最終行を `End(xlUp)` で探す必要は無くなる。`ListRows.Add` は位置を省略すると表の末尾へ行を足す。データの範囲は `DataBodyRange`（見出しを除いた値の範囲）で取れる。空の表では `DataBodyRange` が `Nothing` を返すことがあるので、行の追加は `ListRows.Add` 側に寄せる。
+
 ## 具体例・コード
 
 基本設計でよく出る作業と、その打ち方の対応。
@@ -191,7 +196,6 @@ End Sub
 
 ## 疑問・TODO
 
-- [ ] （調べる）テーブル（ListObject）を使えば、最終行の計算が要らなくなるか確認する
 - [ ] （実機）Power Query で複数シートの統合を置き換えられるか試す
 - [ ] （実機）改訂履歴を自動で追記するマクロを書く
 
@@ -203,3 +207,6 @@ End Sub
 
 - Microsoft サポート: Excel のキーボード ショートカット
 - Microsoft Learn: Visual Basic for Applications リファレンス
+- https://learn.microsoft.com/en-us/office/vba/api/excel.listobject
+- https://learn.microsoft.com/en-us/office/vba/api/excel.listrows.add
+- https://learn.microsoft.com/en-us/office/vba/api/excel.listobject.databodyrange
