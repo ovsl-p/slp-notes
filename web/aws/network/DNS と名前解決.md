@@ -4,7 +4,7 @@ aliases: [DNS と名前解決, Route 53 Resolver, プライベートホストゾ
 domain: web
 tags: [aws, dns, route53, resolver, hybrid, private-hosted-zone]
 created: 2026-11-14
-updated: 2026-11-25
+updated: 2026-12-17
 status: growing
 prerequisites: [DNS の仕組み, VPC の基礎, 再帰問い合わせと転送, パブリック DNS とプライベート DNS の違い]
 related: ["[[VPC とネットワークの基礎]]", "[[つなぎ方の選択]]", "[[VPC の前提知識]]"]
@@ -12,6 +12,7 @@ sources:
   - https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.md
   - https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.md
   - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.md
+  - https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/profiles.md
 ---
 
 # DNS と名前解決
@@ -66,6 +67,14 @@ Route 53 のプライベートホストゾーンは、VPC に関連付けるこ�
 
 プライベートホストゾーンそのものは RAM で共有できない。多数のアカウントや VPC に配りたいときは、ゾーンや Resolver ルールを Route 53 Profiles にまとめ、その Profile を RAM で共有する。
 
+#### Profiles で共有する場合と、関連付けを承認する場合
+
+別アカウントの VPC にゾーンを1つだけ見せたいときは、ゾーン側で `CreateVPCAssociationAuthorization` を出し、VPC 側で関連付ける。コンソールではできず、CLI や API で行う。ゾーンそのものは RAM では共有できない。
+
+多数の VPC とアカウントへ、ゾーン・Resolver ルール・DNS Firewall を同じ設定で配りたいときは Route 53 Profiles を使う。Profile にリソースを載せ、RAM で共有し、受け側の VPC に Profile を関連付ける。Profile を更新すると、関連付いた VPC へ設定が伝わる。VPC に直接関連付けたゾーンやルールのほうが、同じドメインでは優先する。
+
+1つのゾーンを数個の VPC に足すだけなら承認、設定の束を組織へ配るなら Profiles を選ぶ。
+
 ### 3. オンプレとつなぐ向き
 
 ここが一番混同しやすい。使うエンドポイントは、問い合わせの向きで決まる。
@@ -103,10 +112,10 @@ DHCP オプションセットを書き換えて、VPC 内の DNS をオンプレ
 - 「VPC CIDR の +1 を DNS に指定する」は間違い。+1 はルーター、DNS はプライマリ CIDR の先頭 +2。
 - 「別アカウントのゾーンは VPC 側の操作だけで引ける」は間違い。ゾーン側の承認が先に要る。
 - 「DHCP オプションセットでオンプレ DNS に向ければ足りる」は間違い。VPC 内の問い合わせがすべてオンプレに行き、オンプレ DNS が AWS へ転送し直さない限り、プライベートホストゾーンや AWS の内部名が引けなくなる。
+- 「Profiles を共有すれば、ゾーン側の承認は要らなくなる」は間違い。1つのゾーンを別アカウントの VPC へ直接関連付けるときは、いままでどおりゾーン側の承認が先に要る。Profiles はゾーンやルールを束ねて RAM で配る別の経路だ。
 
 ## 疑問・TODO
 
-- [ ] （調べる）Route 53 Profiles で共有する場合と、関連付けを承認する場合の使い分けを整理する
 - [ ] （実機）Resolver のクエリログで、どの問い合わせがどこへ流れたか追えるようにする
 - [ ] （実機）オンプレ側の DNS が落ちたときの挙動（タイムアウトと再試行）を確認する
 
@@ -121,3 +130,4 @@ DHCP オプションセットを書き換えて、VPC 内の DNS をオンプレ
 - https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zone-private-considerations.md
 - https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.md
 - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.md
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/profiles.md
