@@ -4,7 +4,7 @@ aliases: [VPC とネットワークの基礎, VPC, サブネット, ルートテ
 domain: web
 tags: [aws, network, vpc, subnet, routing, security-group, nat]
 created: 2026-11-14
-updated: 2026-11-25
+updated: 2026-12-17
 status: growing
 prerequisites: [IP アドレスと CIDR, ルーティングの基礎, NAT の考え方, DNS の基礎]
 related: ["[[VPC の前提知識]]", "[[DNS と名前解決]]", "[[つなぎ方の選択]]", "[[ロードバランサの使い分け]]"]
@@ -15,6 +15,12 @@ sources:
   - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.md
   - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.md
   - https://docs.aws.amazon.com/vpc/latest/userguide/endpoint-services-overview.md
+  - https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+  - https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+  - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-comparison.html
+  - https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
+  - https://aws.amazon.com/ec2/pricing/on-demand/
+  - https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html
 ---
 
 # VPC とネットワークの基礎
@@ -72,7 +78,13 @@ VPC 内の通信はローカルルートで自動的に通る。それ以外の�
 
 2025年11月からは、リージョン型（Regional NAT Gateway）も選べる。VPC に1つ作れば、ワークロードがある AZ に自動で広がるので、AZ ごとに作る手間とパブリックサブネットが要らなくなる。ただしプライベート NAT（インターネットに出ない NAT）には使えず、その用途ではゾーン型を使い続ける。
 
+NAT インスタンスは EC2 の上で動く自前の NAT で、可用性はインスタンスの置き方とフェイルオーバーのスクリプトで決まり、料金はインスタンスの時間単価とタイプ・サイズで決まる。NAT ゲートウェイは AZ ごとに冗長化され、帯域は最大 100 Gbps まで広がり、管理は AWS が行い、料金は台数・稼働時間・処理データ量で決まる。リージョン型は AZ ごとに時間課金され、ワークロードのない AZ からは自動で引き上げられて請求も止まる。
+
+
 VPC エンドポイントには2種類ある。ゲートウェイ型は S3 と DynamoDB 向けで、ルートテーブルに経路を足して使う。インターフェイス型は ENI を作る方式で、セキュリティグループが適用される。PrivateLink はこのインターフェイス型の仕組みを使っている。
+
+ゲートウェイ型が対応するのは S3 と DynamoDB の2つで、ルートテーブルに経路を足す形になる。インターフェイス型は PrivateLink を使う形で、S3 と DynamoDB 以外の対応サービスの多くはこの形になる。このほかに、通信を機器に通す Gateway Load Balancer エンドポイントと、単体のリソースを公開する resource エンドポイントがある。
+
 
 ### 4. 通信を絞る2段
 
@@ -96,6 +108,9 @@ NAT ゲートウェイには、時間あたりの料金と、処理したデー�
 
 コストを下げたいときは、まず NAT を通るデータを減らせないかを疑う（S3 や DynamoDB 宛てはゲートウェイ型エンドポイントに逃がす、など）。次に、AZ を跨ぐ通信を減らせないかを見る。
 
+AZ をまたぐ通信は、送る側と受ける側の両方に $0.01/GB のデータ転送料金がかかる。同じ AZ の中でプライベート IP を使う通信は課金されない。NAT ゲートウェイとインスタンスが別の AZ にある場合も、この AZ 間の料金が発生する。
+
+
 ## 具体例・コード
 
 最小の構成を組み立てるときの順番。
@@ -113,12 +128,11 @@ NAT ゲートウェイには、時間あたりの料金と、処理したデー�
 - 「ゾーン型の NAT ゲートウェイを1つ置けば冗長化できる」は間違い。その AZ が落ちると、全 AZ の外向き通信が止まる。
 - 「CIDR が重複した VPC 同士もつなげる」は間違い。ピアリングでも Transit Gateway でも、重複した範囲には経路を通せない。
 - 「エンドポイントはタダで速くなるものだ」は間違い。ゲートウェイ型は無料だが、インターフェイス型は AZ ごとの時間課金とデータ処理料金がかかる。
+- 「NAT インスタンスのほうが NAT ゲートウェイより高可用」は間違い。NAT インスタンスはフェイルオーバーをスクリプトで組む必要があり、NAT ゲートウェイは AZ ごとに冗長化される。
+- 「AZ 間の通信は片側だけ課金される」は間違い。送る側と受ける側の両方に $0.01/GB がかかる。
 
 ## 疑問・TODO
 
-- [ ] （調べる）ゲートウェイ型とインターフェイス型で、どのサービスがどちらに対応しているか一覧にする
-- [ ] （調べる）NAT インスタンスと NAT ゲートウェイ（ゾーン型・リージョン型）の差を、コストと可用性で比較する
-- [ ] （調べる）マルチ AZ の通信料金がどこで発生するかを整理する
 
 ## 関連ノート
 
@@ -135,3 +149,9 @@ NAT ゲートウェイには、時間あたりの料金と、処理したデー�
 - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.md
 - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.md
 - https://docs.aws.amazon.com/vpc/latest/userguide/endpoint-services-overview.md
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-comparison.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
+- https://aws.amazon.com/ec2/pricing/on-demand/
+- https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html
