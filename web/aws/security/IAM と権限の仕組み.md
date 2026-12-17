@@ -4,7 +4,7 @@ aliases: [IAM と権限の仕組み, IAM, ポリシー評価, AssumeRole, 権限
 domain: web
 tags: [aws, iam, security, policy, sts, federation]
 created: 2026-11-15
-updated: 2026-12-14
+updated: 2026-12-17
 status: growing
 prerequisites: [認証と認可の違い, JSON の読み方, 一時認証情報という考え方]
 related: ["[[マルチアカウントのガバナンス]]", "[[VPC とネットワークの基礎]]", "[[つなぎ方の選択]]", "[[暗号化と秘密情報の管理]]"]
@@ -18,6 +18,7 @@ sources:
   - https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.md
   - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.md
   - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.md
+  - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.md
 ---
 
 # IAM と権限の仕組み
@@ -76,6 +77,12 @@ sources:
 ロールには信頼ポリシーがある。「誰がこのロールを引き受けられるか」を書く場所で、権限を書くポリシーとは別物になる。ここを間違えると、権限は足りているのに AssumeRole が拒否される。
 
 人の代わりに動く処理（CI、Lambda、EC2）は、原則ロールにする。鍵を配らずに済むのが最大の利点だ。
+
+#### ロールの連鎖で有効期限が1時間に縮む
+
+ロールの連鎖（role chaining）は、あるロールの一時認証情報で別のロールを引き受けることだ。コンソールのロール切り替え、CLI、API のいずれでも起きる。連鎖したセッションの最大は1時間で、ロールに設定した最大セッション時間（最長12時間）より優先する。`DurationSeconds` に1時間を超える値を渡すと、AssumeRole は失敗する。
+
+IAM ユーザーの長期認証情報から最初のロールを引き受けるだけなら連鎖ではない。セッションタグを transitive にすると、連鎖先のセッションへタグが渡る。
 
 ### 4. 上限をかける4つ
 
@@ -235,11 +242,11 @@ SCP が縛るのは自組織のアカウントのプリンシパルで、外か�
 - 「拒否があっても、許可を足せば直る」は間違い。`Deny` は許可より先に評価されるので、まず `Deny` を探す。
 - 「SCP があれば組織外からのアクセスも止まる」は間違い。SCP が掛かるのは自組織のアカウントのプリンシパルで、外のアカウントがバケットポリシーで許可されて来る経路には届かない。
 - 「`aws:PrincipalOrgID` の Deny は組織の外だけを弾く」は間違い。AWS のサービスプリンシパルにはこのキーが入らないので、CloudTrail のログ配信のような経路も一緒に止まる。`aws:PrincipalIsAWSService` を条件に足して除外する。
+- 「ロールの最大セッションを12時間にすれば、連鎖したセッションも12時間残る」は間違い。連鎖したセッションの最大は1時間で、超える `DurationSeconds` は拒否される。
 
 ## 疑問・TODO
 
 - [ ] （実機）本文の境界とリソースベースの許可の競合例を、実アカウントで作って結果を確かめる
-- [ ] （調べる）ロールの連鎖（role chaining）で有効期限が1時間に縮む挙動を確認する
 
 ## 関連ノート
 
