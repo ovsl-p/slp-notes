@@ -4,7 +4,7 @@ aliases: [VPC の前提知識, 前提知識, CIDR, サブネットマスク, 最
 domain: web
 tags: [aws, network, cidr, routing, nat, dns, fundamentals]
 created: 2026-11-14
-updated: 2026-11-25
+updated: 2026-12-17
 status: growing
 prerequisites: [二進数, ドット表記]
 related: ["[[VPC とネットワークの基礎]]", "[[DNS と名前解決]]", "[[つなぎ方の選択]]"]
@@ -44,6 +44,10 @@ IPv4 のアドレスは32ビットの数字で、`10.0.1.5` のように4つの 
 CIDR は「先頭から何ビットを固定するか」を、`/` の後ろの数字で表す。`10.0.0.0/16` は、先頭16ビット（`10.0`）が固定で、残り16ビットは自由という意味。自由な部分が16ビットなので、2の16乗で 65,536 個のアドレスを含む。
 
 `/24` は先頭24ビットが固定で、自由なのは8ビット。256個のアドレスを含む。数字が大きいほど範囲が小さくなる。この逆転につまずきやすい。
+
+サブネットの IPv4 では、先頭4個と末尾1個の計5アドレスを AWS が予約する。`10.0.0.0/24` なら `.0` がネットワーク、`.1` が VPC ルータ、`.2` が DNS（VPC のプライマリ CIDR の base+2）、`.3` が将来用、`.255` がブロードキャスト（VPC ではブロードキャストしないが予約する）。BYOIP では先頭と末尾も使える。
+
+Amazon が割り当てる IPv6 は VPC が /56、サブネットはそこから切る /64（ネットマスクは /44〜/64 を 4 刻み）。IPv4 の VPC が /16、サブネットが /24 前後なのに対し、IPv6 はサブネットを /64 に揃える。IPv6 でも先頭4個と末尾1個は予約する。
 
 | CIDR | 自由なビット | 含むアドレス数 |
 |---|---|---|
@@ -133,9 +137,6 @@ print(ip.ip_network("10.1.0.0/16").overlaps(
 
 ## 疑問・TODO
 
-- [ ] （調べる）サブネット内で AWS が予約する5アドレスの理由を、公式の表で確かめる
-- [ ] （調べる）IPv6 の /56 と /64 の割り方を、IPv4 と並べて整理する
-
 ## 関連ノート
 
 - [[VPC とネットワークの基礎]] — この前提の上に立つ VPC の構成
@@ -148,3 +149,4 @@ print(ip.ip_network("10.1.0.0/16").overlaps(
 - https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.md
 - https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.md
 - https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.md
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.md
