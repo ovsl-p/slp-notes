@@ -4,7 +4,7 @@ aliases: [Rust のメモリ管理, Rust メモリ管理, 所有権, ownership, b
 domain: programming
 tags: [rust, memory, ownership, borrow, lifetime, raii, smart-pointer]
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-17
 status: growing
 prerequisites: [スタックとヒープ, ポインタと参照, RAII, 値セマンティクス, ジェネリクスとトレイト, クロージャ, 並行性とデータ競合]
 related: ["[[アロケータの基礎]]"]
@@ -12,6 +12,8 @@ sources:
   - The Rust Programming Language（doc.rust-lang.org/book）ch.4 / ch.10 / ch.15
   - std::rc, std::cell, std::sync の各モジュールドキュメント
   - The Rustonomicon（unsafe と Pin の章）
+  - https://doc.rust-lang.org/alloc/borrow/enum.Cow.html
+  - https://doc.rust-lang.org/alloc/sync/index.html
 ---
 
 # Rust のメモリ管理
@@ -247,6 +249,8 @@ fn main() {
 
 `Box` は「ムーブを軽くする」ためにも使う。大きな構造体を値で持ち回るとムーブがコピーになるが、`Box` にすればポインタ1つ分の移動で済む。
 
+`Arc` は `alloc` クレートの `alloc::sync` にある。`#![no_std]` でも `extern crate alloc` があれば使える。ただしポインタ幅のアトミックロード／ストアが要る。無いターゲットでは `#[cfg(target_has_atomic = "ptr")]` でモジュールごと落ち、代わりに `Rc` を使う。
+
 ### 7. 内部可変性（interior mutability）
 
 借用規則はコンパイル時検査なので、`&self` から中身を書き換えたい（キャッシュ、カウンタ、グラフ）ときには原理的に通らない。そこで `Cell` / `RefCell`（実行時検査。違反すると panic）や `Mutex`（ロック）を使う。
@@ -307,6 +311,7 @@ count_words("a b c");
 
 - 戻り値で所有が必要かを考える。借用で返せるならライフタイムを1つ書くだけ。
 - ループ内で `String` を作る・`format!` を積むのは避ける（リアルタイム処理では特に）。
+- `Cow<'a, str>` は、借りた文字列をそのまま持ち、書き換えるときだけ所有へ複製する型である。プリセット名のような静的な文字列なら `Cow::Borrowed` で確保を避けられる。`to_mut` は借りている側だとその場で `String` を確保するので、音声コールバックでは使わない。パラメータ文字列の実利は UI とプリセット読み込み側に限る。
 
 ## 具体例・コード
 
@@ -344,8 +349,6 @@ count_words("a b c");
 
 - [ ] （実機）arena アロケータ（bumpalo など）はどこで差が出るのか。ゲーム/音声で試す価値は
 - [ ] （実機）`Pin` と自己参照構造体を、実際に手を動かして理解する
-- [ ] （調べる）`Cow<'a, str>` を音声処理のパラメータ文字列で使うと実利があるか
-- [ ] （調べる）no_std + alloc の環境で `Arc` が使える条件
 
 ## 関連ノート
 
@@ -359,4 +362,6 @@ count_words("a b c");
 - The Rust Programming Language: https://doc.rust-lang.org/book/ （ch.4 所有権、ch.10 ライフタイム、ch.15 スマートポインタ）
 - std ドキュメント: https://doc.rust-lang.org/std/ （`std::rc`, `std::cell`, `std::sync`, `std::mem`）
 - The Rustonomicon: https://doc.rust-lang.org/nomicon/ （unsafe、`Pin`、メモリレイアウト）
+- https://doc.rust-lang.org/alloc/borrow/enum.Cow.html
+- https://doc.rust-lang.org/alloc/sync/index.html
 - Rust Error Index: https://doc.rust-lang.org/error_codes/ （E0382 / E0502 / E0499 など）
