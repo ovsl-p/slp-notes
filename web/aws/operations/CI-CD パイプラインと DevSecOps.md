@@ -4,7 +4,7 @@ aliases: [CI/CD パイプラインと DevSecOps, CodePipeline, CodeBuild, CodeDe
 domain: web
 tags: [aws, cicd, devsecops, deployment, codedeploy, sap-c03]
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-17
 status: growing
 prerequisites: [コンテナの基本, IAM の基本]
 related: ["[[IaC でインフラを揃える仕組み]]", "[[マルチアカウントのガバナンス]]", "[[AI サービスの使い分け]]", "[[責任ある AI の統制]]"]
@@ -21,6 +21,7 @@ sources:
   - https://docs.aws.amazon.com/codedeploy/latest/userguide/monitoring-cloudwatch.md
   - https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-groups-configure-advanced-options.md
   - https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.md
+  - https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.md
 ---
 
 # CI/CD パイプラインと DevSecOps
@@ -105,6 +106,12 @@ Blue/Green は、新バージョンを別環境に作ってからトラフィッ
 
 ルールには LambdaInvoke と CloudWatchAlarm のほか、Commands、DeploymentWindow、VariableCheck などがある。CloudWatchAlarm のルールは、アラームがしきい値の内側にあれば通過する。On Success にアラームのルールを置いておくと、デプロイ直後に異常が出たときに Rollback まで進められる。
 
+#### Skip したあとの成果物
+
+Entry 条件の結果に Skip を選ぶと、条件を満たさなかったステージは Skipped になり、中のアクションは Didn't Run になる。Skip に使えるルールは `LambdaInvoke` と `VariableCheck` だけだ。Skipped のステージは手動リトライもロールバックも、条件の上書きもできない。
+
+成果物は成功したアクションが出力するものだ。Didn't Run のアクションは新しい成果物を出さない。後続ステージがこのステージの出力を入力にするなら、その実行では受け取れない。ソースなど、Skip より前のステージが出した成果物は残る。
+
 ### 5. 複数アカウント・複数リージョンのパイプライン
 
 クロスアカウントのパイプラインでは、成果物の受け渡しに KMS キーと IAM ロールの設定が必要になる。成果物を持つ S3 バケットのバケットポリシーで配布先アカウントを許可し、KMS キーはキーポリシーと配布先の IAM ポリシーの両方で復号を許可する。ロールは、信頼ポリシー（引き受けられる配布先のロール）と、パイプラインのロールの sts:AssumeRole の許可を、アカウントごとに書く。
@@ -143,10 +150,9 @@ AI/ML のアプリを評価する工程を挟むなら、Bedrock のモデル評
 - 「別の2アカウント間で成果物を直接渡せる」は間違い。成果物はパイプラインのアカウントを経由する必要があり、KMS キーと IAM ロールの設定も要る。
 - 「ECR のイメージスキャンがあれば、Inspector は不要」は間違い。基本スキャンはプッシュ時か手動での都度実行で、継続的には見ない。継続的に見るなら拡張スキャン（中身は Inspector）か Inspector を使う。Lambda 関数も Inspector の対象になる。
 - 「CodeCommit は新規利用できない」は間違い。2024年7月25日に新規受付を終了したが、2025年11月25日に新規の提供を再開している。
+- 「Skip したステージの成果物が後続に渡る」は間違い。アクションは Didn't Run なので、そのステージは新しい成果物を出さない。
 
 ## 疑問・TODO
-
-- [ ] （調べる）ステージ条件の Skip を使うと、後続ステージの成果物がどうなるかを確認する
 
 ## 関連ノート
 
@@ -169,3 +175,4 @@ AI/ML のアプリを評価する工程を挟むなら、Bedrock のモデル評
 - https://docs.aws.amazon.com/codedeploy/latest/userguide/monitoring-cloudwatch.md
 - https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-groups-configure-advanced-options.md
 - https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.md
+- https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.md
