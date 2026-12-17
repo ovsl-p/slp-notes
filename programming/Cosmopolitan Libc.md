@@ -4,13 +4,14 @@ aliases: [Cosmopolitan, Cosmopolitan Libc, APE, Actually Portable Executable, co
 domain: programming
 tags: [c, portable, binary, toolchain]
 created: 2026-12-12
-updated: 2026-12-14
+updated: 2026-12-17
 status: growing
 related: []
 sources:
   - https://justine.lol/cosmopolitan/index.html
   - https://github.com/jart/cosmopolitan
   - https://github.com/jart/cosmopolitan/releases/tag/5.0.0
+  - https://raw.githubusercontent.com/jart/cosmopolitan/master/libc/calls/fcntl.c
 ---
 
 # Cosmopolitan Libc
@@ -48,7 +49,7 @@ APE（Actually Portable Executable）は、1つのファイルに複数の形式
 
 OS ごとに違う部分を、libc の内側で吸収する。システムコールの番号、パスの扱い、スレッドの実装、ファイルロックの挙動。アプリ側は POSIX の関数を呼ぶだけでよい。
 
-v5.0 では、Windows 用の fcntl によるファイルロックがまともになり、SQLite が動くようになった。C11 の threads API も入り、malloc と realloc はスレッドごとに伸びる実装になった。
+v5.0 では、Windows 用の fcntl によるファイルロックがまともになり、SQLite が動くようになった。SQLite は POSIX の advisory lock（`F_SETLK` / `F_SETLKW` / `F_GETLK`）でレコード範囲を取る。Cosmo はそれを `__fcntl_lock` へ渡し、Windows では POSIX ロックのポリフィルで受ける。実装の範囲は SQLite が使う分に限られ、ロックに穴を開ける操作などは `ENOTSUP` を返す。C11 の threads API も入り、malloc と realloc はスレッドごとに伸びる実装になった。
 
 ### 動く範囲と動かない範囲
 
@@ -82,7 +83,6 @@ ape を読み込む側の例として、llamafile はモデルの重みを同じ
 ## 疑問・TODO
 
 - [ ] （実機）llamafile が重みを zip から読むときのメモリ配置を、実際に1ファイル作って確認する。
-- [ ] （調べる）Cosmopolitan でビルドした SQLite が Windows でファイルロックをどう解決しているかを追う。
 
 ## 関連ノート
 
@@ -93,3 +93,4 @@ ape を読み込む側の例として、llamafile はモデルの重みを同じ
 - https://justine.lol/cosmopolitan/index.html
 - https://github.com/jart/cosmopolitan
 - https://github.com/jart/cosmopolitan/releases/tag/5.0.0
+- https://raw.githubusercontent.com/jart/cosmopolitan/master/libc/calls/fcntl.c
