@@ -4,7 +4,7 @@ aliases: [AWS の AI サービスの使い分け, AWS の AI と ML の違い, B
 domain: web
 tags: [aws, ai, generative-ai, bedrock, sagemaker, rag, agents, agentcore, guardrails, sap-c03]
 created: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-17
 status: growing
 prerequisites: [基盤モデルとトークン, ベクトル検索]
 related: ["[[疎結合の部品の違い]]", "[[コンピューティングサービスの違い]]", "[[IAM と権限の仕組み]]", "[[暗号化と秘密情報の管理]]"]
@@ -27,7 +27,13 @@ sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
+  - https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/what-is.html
+  - https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html
+  - https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/choosing-option.html
   - https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html
   - https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html
   - https://aws.amazon.com/bedrock/pricing/
@@ -91,7 +97,7 @@ Bedrock は、複数の提供元の基盤モデルを API 経由で使うフル�
 
 VPC から閉域で呼ぶときは、インターフェースエンドポイント（AWS PrivateLink）を作る。エンドポイントポリシーで、呼べる操作と相手を絞れる。
 
-モデルを自社データで調整するなら、正解付きデータを与える教師ありファインチューニングを使う。プロンプト、モデル、ナレッジベース、Lambda をつないだ固定の流れを作るなら Bedrock Flows を使う。
+モデルを自社データで調整するなら、正解付きデータを与える教師ありファインチューニングを使う。プロンプトを版管理して使い回すなら Prompt management を使う。プロンプト、モデル、ナレッジベース、Lambda をつないだ固定の流れを作るなら Bedrock Flows を使う。Prompt management は変数付きのプロンプトを保存し、変種を比べて版を残す道具で、推論時に指定するか Flows のプロンプトノードに載せる。Flows は視覚的にノードをつないでワークフローにする道具で、プロンプトの版管理そのものではない。
 
 ### 3. ナレッジベースで自社データを根拠にする
 
@@ -108,6 +114,10 @@ VPC から閉域で呼ぶときは、インターフェースエンドポイン�
 呼び出しは Retrieve と RetrieveAndGenerate に分かれる。Retrieve は検索結果だけを返すので、自分のプロンプトで加工したいときに使う。RetrieveAndGenerate は、検索から生成までを1回で済ませたいときに使う。
 
 マネージドナレッジベースはリソースポリシーを持てる。別アカウントのロールに `bedrock:Retrieve` を許可すれば、1つのナレッジベースを複数のアカウントから使える。ベクトル型のナレッジベースはリソースポリシーに対応していない。
+
+マネージドナレッジベースの料金は、保存と検索で分かれる。索引の保存は生データ 1 GB あたり月 5 ドル。Retrieve API は 1,000 回あたり 1 ドル。マネージドのパーサ、埋め込み、再ランクは追加料金なし。Agentic Retrieve は 1,000 回あたり 4 ドルに、下で走る Retrieve 1,000 回あたり 1 ドルが乗る。埋め込みや再ランクを自前のモデルにすると、そのモデル料金が別途かかる。
+
+Amazon Q Business は社内向けの完成したアシスタントで、権限を見た回答と引用、定型作業まで含む。LLM は選べない。2026年7月31日以降は新規受付を終えており、後継は Amazon Quick Suite。ナレッジベースはアプリに組み込む RAG の部品で、モデルとプロンプトを自分で選ぶ。社内チャットをすぐ置くなら Q Business（既存契約）か Quick Suite、アプリの生成に根拠を足すならナレッジベースを使う。
 
 ### 4. AgentCore でエージェントに道具を使わせる
 
@@ -167,7 +177,7 @@ RAG には2つの検査が使える。文脈グラウンディング検査は、
 
 利用許可はアカウント単位で管理される。初回利用フォームが要るのは Anthropic の対象モデル（Claude Opus 4.7 より前）だけで、組織なら管理アカウントで1回出せば、配下のアカウントに引き継がれる。AI 用のアカウントに寄せるか、各アカウントで使うかを先に決める。
 
-寄せる場合は、インターフェースエンドポイントとエンドポイントポリシーで、呼べるアカウントと操作を絞る。ナレッジベースは、マネージド型ならリソースポリシーで共有できる。
+寄せる場合は、インターフェースエンドポイントとエンドポイントポリシーで、呼べるアカウントと操作を絞る。ナレッジベースは、マネージド型ならリソースポリシーで共有できる。ガードレールは RAM では共有せず、リソースベースポリシーで `bedrock:ApplyGuardrail` を組織内のアカウントに許可する。組織全体へ強制するときは Organizations の Amazon Bedrock ポリシーで、管理アカウントのガードレールをメンバへ適用する。組織の外への共有はできない。
 
 呼び出しの記録は、モデル呼び出しログを S3 か CloudWatch Logs に出す。既定では無効で、保存先は同じアカウント、同じリージョンに限られる。
 
@@ -190,13 +200,9 @@ RAG には2つの検査が使える。文脈グラウンディング検査は、
 - 「モデルの利用許可はリージョンごとに申請する」は間違い。商用リージョンのサーバーレスのモデルは既定で使え、手動で有効化するのは GovCloud だけである。
 - 「何 GB のデータでも同期呼び出しで渡せる」は間違い。リアルタイム推論には入力の上限があり、大きい入力は非同期推論かバッチ変換に回す。
 - 「ガードレールを有効にすれば全リクエストに自動で掛かる」は間違い。リクエストで指定するか、ApplyGuardrail を自分で呼ぶ。
+- 「ガードレールは RAM で他アカウントへ共有する」は間違い。リソースベースポリシーと Organizations の Bedrock ポリシーで組織内に配る。
 
 ## 疑問・TODO
-
-- [ ] （調べる）ガードレールを複数アカウントで共有できるかを確認する
-- [ ] （調べる）マネージドナレッジベースの課金単位（取り込み、保存、検索）を確認する
-- [ ] （調べる）Amazon Q Business とナレッジベースの使い分けを整理する
-- [ ] （調べる）Bedrock のプロンプト管理と Flows のどちらを使うかの判断基準を書く
 
 ## 関連ノート
 
@@ -225,6 +231,7 @@ RAG には2つの検査が使える。文脈グラウンディング検査は、
 - https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html
 - https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html
 - https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html
 - https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html
 - https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html
 - https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html
@@ -235,3 +242,8 @@ RAG には2つの検査が使える。文脈グラウンディング検査は、
 - https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/
 - https://aws.amazon.com/quick/
 - https://kiro.dev/
+- https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
+- https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/what-is.html
+- https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/choosing-option.html
