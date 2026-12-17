@@ -4,12 +4,13 @@ aliases: [Ableton Live の視点操作ショートカット, Ableton Live ショ
 domain: sound-design
 tags: [ableton, live, shortcut, workflow, zoom, grid, tartarus]
 created: 2026-11-26
-updated: 2026-11-28
+updated: 2026-12-17
 status: growing
 prerequisites: [Ableton Live 12 の画面構成（Session / Arrangement / Clip / Device）]
 related: ["[[Ableton Live の操作ショートカット]]", "[[MIDI クリップの打ち込みショートカット]]", "[[グラニュラーシンセの仕組み]]"]
 sources:
   - https://www.ableton.com/en/live-manual/12/live-keyboard-shortcuts/
+  - https://www.ableton.com/en/manual/live-keyboard-shortcuts/
 ---
 
 # Ableton Live の視点操作ショートカット
@@ -53,6 +54,8 @@ Windows のキーで書く。Mac は Ctrl が Cmd、Alt が Option になるが�
 
 `W` と `H` は、倍率を見失ったときの復帰に使う。
 
+Session View の節（公式 42.15）に、ズーム専用のキーは無い。`+` / `-`、`Z` / `X`、`W` / `H` は時間軸のある Arrangement と Clip View 向けである。Session はクリップの格子なので、時間ルーラーの拡大は持たない。
+
 ### 2. 追従とスクロール
 
 | 操作 | キー |
@@ -61,7 +64,7 @@ Windows のキーで書く。Mac は Ctrl が Cmd、Alt が Option になるが�
 | 左右スクロール | `Shift` + スクロール |
 | 選択範囲の左右へパン | `Ctrl` + `Alt` + ドラッグ |
 
-追従は、編集やスクロールをすると一時停止する。再生を止めるか、再生し直すと自動で戻る。`Ctrl` + `Shift` + `F` は追従のオン / オフを切り替えるキーなので、止めたいときだけ押す。公式の表は節によって Windows のキーが `Alt` + `Shift` + `F` と `Ctrl` + `Shift` + `F` に分かれる（Mac はどちらも `Option` + `Shift` + `F`）。ノートエディタやブラウザでは、同じ `Ctrl` + `Shift` + `F` がノートフィルタや類似ファイル検索になる（ノートフィルタは [[MIDI クリップの打ち込みショートカット]] §7、類似ファイル検索は [[Ableton Live の操作ショートカット]] §4）。
+追従は、編集やスクロールをすると一時停止する。再生を止めるか、再生し直すと自動で戻る。`Ctrl` + `Shift` + `F` は追従のオン / オフを切り替えるキーなので、止めたいときだけ押す。公式の表は節によって Windows のキーが `Alt` + `Shift` + `F` と `Ctrl` + `Shift` + `F` に分かれる（Mac はどちらも `Option` + `Shift` + `F`）。ノートエディタやブラウザでは、同じ `Ctrl` + `Shift` + `F` がノートフィルタや類似ファイル検索になる（ノートフィルタは [[MIDI クリップの打ち込みショートカット]] §7、類似ファイル検索は [[Ableton Live の操作ショートカット]] §4）。Session View の節にも追従専用キーは無い。追従は Arrangement と Clip の表示に付く。
 
 ### 3. 画面の切替
 
@@ -77,6 +80,8 @@ Windows のキーで書く。Mac は Ctrl が Cmd、Alt が Option になるが�
 | Info View | `Shift` + `?` |
 
 `Ctrl` + `Alt` の列は、画面の一部を出し入れする系統になる。押すたびに表示が反転するので、状態を覚えるより「見たいものを呼ぶ」と考えるほうが早い。
+
+Live 12 の公式ショートカット表に `Ctrl` + `Alt` + `L` は無い。Detail View の出し入れは `Ctrl` + `Alt` + `3`（Clip View）と `Ctrl` + `Alt` + `4`（Device View）、切替は `Shift` + `Tab` か `F12` である。`Ctrl` + `L` は Arrangement のループブレースのオン / オフである。
 
 ### 4. フォーカスの移動
 
@@ -133,12 +138,11 @@ Windows のキーで書く。Mac は Ctrl が Cmd、Alt が Option になるが�
 - 「Mac も Ctrl が Cmd に置き換わるだけ」は間違い。フルスクリーン、追従、スナップ解除は別のキーになる。
 - 「`Alt` + `+` / `-` も時間方向のズームだ」は間違い。こちらはトラックやクリップの高さになる。
 - 「`Ctrl` + `1` はズームの拡大だ」は間違い。グリッドを狭くする操作で、時間軸のズームではない。
+- 「`Ctrl` + `Alt` + `L` で Detail View が切り替わる」は間違い。Live 12 の表では Clip が `Ctrl` + `Alt` + `3`、Device が `Ctrl` + `Alt` + `4` である。
 - 「グリッド変更は元に戻しやすい」は間違い。刻みが変わったことに気づかず編集すると、後から直すのが面倒になる。
 
 ## 疑問・TODO
 
-- [ ] （調べる）`Ctrl` + `Alt` + `L` が現在の Live 12 で何に割り当たっているかを確認する
-- [ ] （調べる）Session View 側のズームや追従に専用キーがあるかを確認する
 - [ ] （実機）Tartarus の割り当てを見直して、層の分け方を実際に組み直す
 
 ## 関連ノート
@@ -150,3 +154,4 @@ Windows のキーで書く。Mac は Ctrl が Cmd、Alt が Option になるが�
 ## 出典
 
 - https://www.ableton.com/en/live-manual/12/live-keyboard-shortcuts/
+- https://www.ableton.com/en/manual/live-keyboard-shortcuts/
