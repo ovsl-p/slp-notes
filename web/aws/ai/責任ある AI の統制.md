@@ -4,7 +4,7 @@ aliases: [AWS の責任ある AI の統制, 責任あるAI, responsible AI, AI �
 domain: web
 tags: [aws, ai, generative-ai, guardrails, agentcore, identity, governance, human-in-the-loop, sap-c03]
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-17
 status: growing
 prerequisites: [基盤モデルとトークン, ベクトル検索]
 related: ["[[AI サービスの使い分け]]", "[[IAM と権限の仕組み]]", "[[検知と監査の違い]]", "[[組織の統制サービスの違い]]"]
@@ -22,6 +22,11 @@ sources:
   - https://docs.aws.amazon.com/step-functions/latest/dg/tutorial-human-approval.html
   - https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec04-bp02.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-supported.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html
+  - https://aws.amazon.com/bedrock/pricing/
 ---
 
 # 責任ある AI の統制
@@ -76,9 +81,13 @@ Guardrails は、モデルに渡す入力と、モデルが返す出力の両方
 
 文脈グラウンディング検査は、RAG の出力が参照文書に根拠を持っているかを見る。自動推論チェックは、規則を論理式に落として、応答が規則に反するかどうかを判定する。「たぶん正しい」ではなく、規則に照らして正しいかを示せる点が違う。
 
-Guardrails には Classic と Standard の2つの水準がある。Standard では、コードのコメントや変数名に紛れ込ませた有害な内容も検出し、対応する言語も増える。
+Guardrails には Classic と Standard の2つの水準がある。Classic は英語・フランス語・スペイン語。Standard は対応言語が広く、コードのコメントや変数名に紛れ込ませた有害な内容も検出し、プロンプト漏洩の検出とクロスリージョン推論を使う。拒否トピックの定義は Classic が200文字、Standard が1,000文字。文脈グラウンディングの Standard は推論や会話調の応答を許し、Classic は出典の言い換えも減点する。Standard の文脈グラウンディングは一部リージョンに限る。料金は両水準で同じ。水準はポリシー側の設定で、埋め込み・再ランク・一部の音声モデルなどガードレール非対応のモデルは水準に関係なく使えない。
 
 使い方は2通りある。モデル呼び出しの引数 `guardrailIdentifier` に指定する方法と、ApplyGuardrail API を自分で呼ぶ方法だ。後者なら、Bedrock 以外のモデルや、モデルを通さない入力にも同じ検査をかけられる。
+
+自動推論チェックは、自然言語の規程から論理規則と変数を抜き、応答が規則に反するかを数学的に示す。規則は SMT-LIB の一部で書く。英語（US）のみで、検出専用（ブロックしない）。料金はテキストユニット 1,000 あたり 0.17 ドル、ポリシーごとに課金する。組織やアカウントへの強制適用では自動推論ポリシーを含めない。
+
+ガードレールを他アカウントで使うときは、リソースベースポリシーで `bedrock:ApplyGuardrail` を許可する。組織全体へ強制するときは Organizations の Amazon Bedrock ポリシーを使う。組織の外への共有はできない。
 
 ### 3. AgentCore Identity で実行権限を絞る
 
@@ -128,12 +137,10 @@ Guardrails には Classic と Standard の2つの水準がある。Standard で�
 - 「承認は利用者本人がやるもの」は間違い。非同期の業務では別の担当者が承認する。Step Functions のコールバックは、その形に向く。
 - 「エージェントには IAM ユーザーを作って鍵を渡す」は間違い。ワークロードアイデンティティと短期のクレデンシャルを使い、長期の鍵を持たせない。
 - 「モデル呼び出しログは既定で残る」は間違い。既定は無効で、自分で有効にする。
+- 「ガードレールは RAM で他アカウントへ共有する」は間違い。リソースベースポリシーと Organizations の Bedrock ポリシーで組織内に配る。
+- 「Standard にすればどのモデルでも検査できる」は間違い。埋め込みや再ランクなど、ガードレール非対応のモデルは水準に関係なく失敗する。
 
 ## 疑問・TODO
-
-- [ ] （調べる）ガードレールを複数アカウントで共有できるかを確認する
-- [ ] （調べる）自動推論チェックの料金と、扱える規則の書き方を確認する
-- [ ] （調べる）Guardrails の Standard と Classic の違いを、対応モデルとリージョンまで整理する
 
 ## 関連ノート
 
@@ -157,3 +164,8 @@ Guardrails には Classic と Standard の2つの水準がある。Standard で�
 - https://docs.aws.amazon.com/step-functions/latest/dg/tutorial-human-approval.html
 - https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentsec04-bp02.html
 - https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-supported.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
+- https://docs.aws.amazon.com/bedrock/latest/userguide/automated-reasoning-checks-concepts.html
+- https://aws.amazon.com/bedrock/pricing/
