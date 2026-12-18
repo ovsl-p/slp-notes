@@ -220,12 +220,6 @@ kubectl rollout undo deploy/web
 - 「Cilium を入れれば kube-proxy と併用してよい」は間違い。両方あると独立に動く。置き換えるなら kube-proxy を外す。
 - 「StatefulSet の replicas を3にすれば PostgreSQL の HA になる」は間違い。Sticky な名前と PVC は揃うが、昇格と複製はアプリ側かオペレータの仕事である。
 
-## 疑問・TODO
-
-- [ ] （実機）kind で1ノードクラスタを立てて、Deployment のローリング更新を観察する
-- [ ] （実機）readiness を外したとき、更新中にどれくらい 502 が出るか測る
-- [ ] （実機）HPA（負荷に応じて Pod 数を自動で増減する仕組み）が働く条件を、CPU とレイテンシで比較する
-
 ## 関連ノート
 
 - [[WebSocket の仕組み]] — クラスタ内の Pod 間通信の土台になる HTTP/1.1 と TCP の話

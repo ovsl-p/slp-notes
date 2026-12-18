@@ -353,12 +353,6 @@ connect();
 - 「HTTP/2 を終端していれば WebSocket も同じ接続に乗る」は間違い。nginx と Apache の公式手順は HTTP/1.1 の Upgrade で、RFC 8441 の Extended CONNECT は別経路。
 - 「WebSocket も SSE と同じ6本制限を食う」は間違い。SSE は開いた HTTP 接続として数える。WebSocket は Upgrade 後に HTTP ではなく、HTTP/1.1 では接続1本につき1本になる点が問題になる。
 
-## 疑問・TODO
-
-- [ ] （実機）permessage-deflate を有効にしたときの CPU とレイテンシを実測（小メッセージ多め／大きめで比較）
-- [ ] （実機）10万接続を想定したときの OS 側チューニング（ulimit、epoll、ソケットバッファ）
-- [ ] （実機）WebTransport との使い分け（音声・ゲームでの実測）
-
 ## 関連ノート
 
 - WebTransport と WebRTC の違い（未作成）

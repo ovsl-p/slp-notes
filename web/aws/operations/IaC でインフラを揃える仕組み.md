@@ -158,8 +158,6 @@ const bucket = new s3.Bucket(this, 'Data', {
 - 「Hooks があれば Config ルールは要らない」は間違い。Hooks は CloudFormation の操作を手前で止める。コンソールから直接作ったリソースや、作ったあとのずれは Config ルールが拾う。
 - 「一部のアカウントが失敗したら StackSet 全体が巻き戻る」は間違い。失敗の許容内なら操作は SUCCEEDED のままで、失敗したスタックインスタンスだけ OUTDATED になる。
 
-## 疑問・TODO
-
 ## 関連ノート
 
 - [[マルチアカウントのガバナンス]] — アカウント分割と、統制を置く層の全体像

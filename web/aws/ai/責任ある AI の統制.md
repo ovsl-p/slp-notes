@@ -140,8 +140,6 @@ Guardrails には Classic と Standard の2つの水準がある。Classic は�
 - 「ガードレールは RAM で他アカウントへ共有する」は間違い。リソースベースポリシーと Organizations の Bedrock ポリシーで組織内に配る。
 - 「Standard にすればどのモデルでも検査できる」は間違い。埋め込みや再ランクなど、ガードレール非対応のモデルは水準に関係なく失敗する。
 
-## 疑問・TODO
-
 ## 関連ノート
 
 - [[AI サービスの使い分け]] — Bedrock、ナレッジベース、AgentCore の役割
