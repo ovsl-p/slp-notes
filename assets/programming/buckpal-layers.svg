@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="706" viewBox="0 0 1080 706">
+<rect width="1080" height="706" fill="#f8fafc"/>
+<defs>
+<marker id="arr-s" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#334155"/></marker>
+<marker id="arr-p" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#6d28d9"/></marker>
+</defs>
+<text x="40" y="42" font-family="Noto Sans JP" font-size="20" font-weight="700" fill="#0f172a">buckpal — 層と依存の向き</text>
+<text x="40" y="66" font-family="Noto Sans JP" font-size="12.5" fill="#64748b">実測: main 31ファイル / 688行 ・ import 辺 46本 ・ 内側から外側への依存 0件</text>
+<rect x="40" y="96" width="318" height="82" rx="10" fill="#e8f2fb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="54" y="120" font-family="Noto Sans JP" font-size="14" font-weight="600" fill="#0f172a">adapter.in.web — 入口 (1ファイル 27行)</text>
+<text x="54" y="141" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">SendMoneyController</text>
+<text x="54" y="160" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">POST /accounts/send/{src}/{tgt}/{amount}</text>
+<rect x="382" y="96" width="318" height="82" rx="10" fill="#fbeaf0" stroke="#be123c" stroke-width="1.6"/>
+<text x="396" y="120" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a">adapter.out.persistence — 出口 (7ファイル 200行)</text>
+<text x="396" y="141" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">AccountPersistenceAdapter / AccountMapper</text>
+<text x="396" y="160" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">JPA エンティティ + Spring Data リポジトリ</text>
+<rect x="40" y="226" width="318" height="88" rx="10" fill="#f1ecfb" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="54" y="250" font-family="Noto Sans JP" font-size="14" font-weight="600" fill="#0f172a">port.in — 入口の境界 (5ファイル 44行)</text>
+<text x="54" y="271" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">SendMoneyUseCase / SendMoneyCommand</text>
+<text x="54" y="290" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">呼ぶ側から見た「何ができるか」</text>
+<rect x="382" y="226" width="318" height="88" rx="10" fill="#f1ecfb" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="396" y="250" font-family="Noto Sans JP" font-size="14" font-weight="600" fill="#0f172a">port.out — 出口の境界 (3ファイル 34行)</text>
+<text x="396" y="271" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">LoadAccountPort / UpdateAccountStatePort</text>
+<text x="396" y="290" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">+ AccountLock（ロックの抽象）</text>
+<rect x="40" y="356" width="660" height="82" rx="10" fill="#e9f7ef" stroke="#15803d" stroke-width="1.6"/>
+<text x="54" y="380" font-family="Noto Sans JP" font-size="15" font-weight="600" fill="#0f172a">application.domain.service — ユースケース実装 (4ファイル 90行)</text>
+<text x="54" y="401" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">SendMoneyService / GetAccountBalanceService</text>
+<text x="54" y="420" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">@UseCase, @Transactional</text>
+<rect x="40" y="486" width="660" height="82" rx="10" fill="#fdf3e3" stroke="#b45309" stroke-width="1.6"/>
+<text x="54" y="510" font-family="Noto Sans JP" font-size="15" font-weight="600" fill="#0f172a">application.domain.model — ドメインモデル (4ファイル 198行)</text>
+<text x="54" y="531" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">Account / Activity / ActivityWindow / Money</text>
+<text x="54" y="550" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">java.time と lombok 以外を import しない</text>
+<line x1="199" y1="178" x2="199" y2="226" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/><text x="207" y="206.0" font-family="Noto Sans JP" font-size="11.5" fill="#64748b" text-anchor="start">① sendMoney(command)</text>
+<line x1="541" y1="178" x2="541" y2="226" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr-p)"/><text x="549" y="206.0" font-family="Noto Sans JP" font-size="11.5" fill="#64748b" text-anchor="start">④ implements（Spring が注入）</text>
+<line x1="130" y1="356" x2="130" y2="314" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr-p)"/><text x="138" y="346" font-family="Noto Sans JP" font-size="11.5" fill="#64748b" text-anchor="start">② implements</text>
+<line x1="632" y1="356" x2="632" y2="314" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/><text x="640" y="346" font-family="Noto Sans JP" font-size="11.5" fill="#64748b" text-anchor="start">③ 呼び出し</text>
+<line x1="199" y1="438" x2="199" y2="486" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/><text x="207" y="462" font-family="Noto Sans JP" font-size="11.5" fill="#64748b" text-anchor="start">⑤ Account.withdraw() / deposit()</text>
+<rect x="740" y="96" width="300" height="336" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="756" y="124" font-family="Noto Sans JP" font-size="14" font-weight="600" fill="#0f172a">import の実測 (main)</text>
+<text x="756" y="154" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">adapters.in → ports</text>
+<text x="1024" y="154" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">2 件</text>
+<text x="756" y="180" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">adapters.in → domain</text>
+<text x="1024" y="180" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">2 件</text>
+<text x="756" y="206" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">application → ports</text>
+<text x="1024" y="206" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">7 件</text>
+<text x="756" y="232" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">application → domain</text>
+<text x="1024" y="232" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">4 件</text>
+<text x="756" y="258" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">ports → domain</text>
+<text x="1024" y="258" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">9 件</text>
+<text x="756" y="284" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">adapters.out → ports</text>
+<text x="1024" y="284" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">3 件</text>
+<text x="756" y="310" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">adapters.out → domain</text>
+<text x="1024" y="310" font-family="Noto Sans JP" font-size="12.5" fill="#64748b" text-anchor="end">7 件</text>
+<line x1="756" y1="332" x2="1024" y2="332" stroke="#e2e8f0"/>
+<text x="756" y="358" font-family="Noto Sans JP" font-size="12.5" font-weight="600" fill="#15803d">逆流（内 → 外）0 件</text>
+<text x="756" y="380" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">ArchUnit のテストも同じ規則を検査</text>
+<text x="756" y="398" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">DependencyRuleTests.java</text>
+<rect x="740" y="476" width="300" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="756" y="502" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a">線の意味</text>
+<line x1="758" y1="524" x2="808" y2="524" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/>
+<text x="820" y="528" font-family="Noto Sans JP" font-size="12" fill="#0f172a">呼び出し・import</text>
+<line x1="758" y1="554" x2="808" y2="554" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr-p)"/>
+<text x="820" y="558" font-family="Noto Sans JP" font-size="12" fill="#0f172a">インターフェースの実装</text>
+<text x="40" y="678" font-family="Noto Sans JP" font-size="11.5" fill="#64748b">補足: ports → domain の参照（AccountId / Money）は右の実測表にまとめた。図では線を引いていない。</text>
+</svg>

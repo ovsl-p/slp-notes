@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="758" viewBox="0 0 1220 758">
+<rect width="1220" height="758" fill="#f8fafc"/>
+<defs>
+<marker id="arr-s" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#334155"/></marker>
+<marker id="arr-p" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#6d28d9"/></marker>
+</defs>
+<text x="34" y="44" font-family="Noto Sans JP" font-size="20" font-weight="700" fill="#0f172a">SendMoney の一往復 — 送金リクエストが通る順</text>
+<text x="34" y="68" font-family="Noto Sans JP" font-size="12.5" fill="#64748b">①〜⑦ は SendMoneyService.sendMoney() の中の順序（SendMoneyService.java:27-65）。破線は戻り値。</text>
+<rect x="14.0" y="96" width="212" height="62" rx="9" fill="#eef2f7" stroke="#475569" stroke-width="1.5"/>
+<text x="120" y="122" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">HTTP クライアント</text>
+<text x="120" y="142" font-family="Noto Sans JP" font-size="11" fill="#64748b" text-anchor="middle"></text>
+<line x1="120" y1="158" x2="120" y2="712" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="254.0" y="96" width="212" height="62" rx="9" fill="#e8f2fb" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="360" y="122" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">SendMoneyController</text>
+<text x="360" y="142" font-family="Noto Sans JP" font-size="11" fill="#64748b" text-anchor="middle">adapter.in.web</text>
+<line x1="360" y1="158" x2="360" y2="712" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="504.0" y="96" width="212" height="62" rx="9" fill="#e9f7ef" stroke="#15803d" stroke-width="1.5"/>
+<text x="610" y="122" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">SendMoneyService</text>
+<text x="610" y="142" font-family="Noto Sans JP" font-size="11" fill="#64748b" text-anchor="middle">port.in の実装</text>
+<line x1="610" y1="158" x2="610" y2="712" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="744.0" y="96" width="212" height="62" rx="9" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+<text x="850" y="122" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Account (domain)</text>
+<text x="850" y="142" font-family="Noto Sans JP" font-size="11" fill="#64748b" text-anchor="middle">application.domain.model</text>
+<line x1="850" y1="158" x2="850" y2="712" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="974.0" y="96" width="212" height="62" rx="9" fill="#fbeaf0" stroke="#be123c" stroke-width="1.5"/>
+<text x="1080" y="122" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">AccountPersistenceAdapter</text>
+<text x="1080" y="142" font-family="Noto Sans JP" font-size="11" fill="#64748b" text-anchor="middle">port.out の実装 + JPA</text>
+<line x1="1080" y1="158" x2="1080" y2="712" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 5"/>
+<line x1="120" y1="212" x2="360" y2="212" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/>
+<text x="240.0" y="202" font-family="Noto Sans JP" font-size="12" fill="#0f172a" text-anchor="middle">1 POST /accounts/send/{src}/{tgt}/{amount}</text>
+<rect x="195.0" y="258" width="330" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="360" y="278" font-family="Noto Sans JP" font-size="11.5" fill="#0f172a" text-anchor="middle">2 new SendMoneyCommand(...) → Bean Validation</text>
+<line x1="360" y1="336" x2="610" y2="336" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/>
+<text x="485.0" y="326" font-family="Noto Sans JP" font-size="12" fill="#0f172a" text-anchor="middle">3 sendMoney(command)</text>
+<rect x="495.0" y="382" width="230" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="610" y="402" font-family="Noto Sans JP" font-size="11.5" fill="#0f172a" text-anchor="middle">4 checkThreshold → 上限超えなら例外</text>
+<line x1="610" y1="460" x2="1080" y2="460" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/>
+<line x1="1080" y1="494" x2="610" y2="490" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr-s)"/>
+<text x="845.0" y="450" font-family="Noto Sans JP" font-size="12" fill="#0f172a" text-anchor="middle">5 loadAccount(src) / loadAccount(tgt) → Account を返す</text>
+<text x="845.0" y="512" font-family="Noto Sans JP" font-size="11.5" fill="#64748b" text-anchor="middle">baselineBalance + ActivityWindow を詰めて返す（JPA はここで domain に変換）</text>
+<rect x="445.0" y="536" width="330" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="610" y="556" font-family="Noto Sans JP" font-size="11.5" fill="#0f172a" text-anchor="middle">6 withdraw() / deposit()（残高不足なら false で終了）</text>
+<line x1="610" y1="614" x2="1080" y2="614" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-s)"/>
+<text x="845.0" y="604" font-family="Noto Sans JP" font-size="12" fill="#0f172a" text-anchor="middle">7 updateActivities(account) ×2 → 新規 Activity だけ save</text>
+<rect x="34" y="662" width="1152" height="70" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="52" y="688" font-family="Noto Sans JP" font-size="12.5" fill="#0f172a">⑧ トランザクション境界は SendMoneyService の @Transactional（クラスに付与）。AccountLock の実装は NoOpAccountLock で、ロックは何もしない。</text>
+<text x="52" y="712" font-family="Noto Sans JP" font-size="12.5" fill="#64748b">AccountMapper が JPA エンティティとドメインモデルを往復する。ドメイン側は JPA を import しない。</text>
+</svg>
