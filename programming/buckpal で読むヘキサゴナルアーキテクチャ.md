@@ -4,7 +4,7 @@ aliases: [buckpal で読むヘキサゴナルアーキテクチャ, buckpal, ヘ
 domain: programming
 tags: [architecture, hexagonal, ports-and-adapters, dependency-inversion, java, spring-boot, jpa, archunit]
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 status: growing
 prerequisites: [オブジェクト指向, 依存性逆転の原則, Spring Boot の DI, JPA, ArchUnit]
 related: []
@@ -46,13 +46,13 @@ sources:
 | 層 | パッケージ | ファイル | 行数 | 役割 |
 | --- | --- | ---: | ---: | --- |
 | 入口アダプタ | `adapter.in.web` | 1 | 27 | HTTP のパス変数を値オブジェクトに詰め替え、ユースケースを呼ぶ |
-| 入口ポート | `application.port.in` | 5 | 44 | 外から呼べる操作の interface |
+| 入口ポート | `application.port.in` | 5 | 60 | 外から呼べる操作の interface |
 | ユースケース | `application.domain.service` | 4 | 90 | 1リクエストぶんの手順。トランザクション境界 |
 | ドメイン | `application.domain.model` | 4 | 198 | 残高と入出金の規則。フレームワークを参照しない |
-| 出口ポート | `application.port.out` | 3 | 34 | ユースケースが外に求める操作の interface |
+| 出口ポート | `application.port.out` | 3 | 18 | ユースケースが外に求める操作の interface |
 | 出口アダプタ | `adapter.out.persistence` | 7 | 200 | 出口ポートを JPA で実装する |
 
-Java の import を機械的にたどり、層をまたぐ参照を数えた。
+Java の import を機械的にたどり、層をまたぐ参照を数えた。表の層の名前は `analyze_repo.py` の区分で、上の表のパッケージ名と対応する。
 
 | 参照元 → 参照先 | 件数 |
 | --- | ---: |
@@ -78,7 +78,7 @@ Java の import を機械的にたどり、層をまたぐ参照を数えた。
 
 `SendMoneyService.sendMoney()` は `SendMoneyService.java:27` から始まる。
 
-1. `SendMoneyController` がパス変数を受け取り、`new SendMoneyCommand(...)` を作る。レコードのコンストラクタで `validate(this)` が走り、`@NotNull` と `@PositiveMoney` を検査する。金額が0以下ならここで 400 が返る。
+1. `SendMoneyController` がパス変数を受け取り、`new SendMoneyCommand(...)` を作る。レコードのコンストラクタで `validate(this)` が走り、`@NotNull` と `@PositiveMoney` を検査する。金額が0以下ならここで `ConstraintViolationException` が投げられる。例外ハンドラが用意されていないので、Spring の既定のエラー処理に渡り 500 になる。
 2. コントローラは `sendMoneyUseCase.sendMoney(command)` を呼ぶ。コントローラが依存するのは interface の `SendMoneyUseCase` で、`SendMoneyService` には依存しない。
 3. `SendMoneyService` は上限額を超えていないか確認する(超えれば `ThresholdExceededException`)。続いて `loadAccountPort.loadAccount()` で送金元と送金先を読み込む。基準日は「10日前」で、`Account` は基準日の残高と直近の入出金だけを持つ。
 4. `sourceAccount.withdraw(money, targetAccountId)` が残高を確かめ、足りなければ false を返して終わる。足りれば `Account` の中に負の `Activity` が増える。続けて `targetAccount.deposit(...)` を呼ぶ。
@@ -119,4 +119,4 @@ Java の import を機械的にたどり、層をまたぐ参照を数えた。
 - README.md: 書籍『Get Your Hands Dirty on Clean Architecture』第2版の付属コード
 - build.gradle: Spring Boot 3.1.0、ArchUnit 1.0.1、Java 17
 - 記事: https://reflectoring.io/spring-hexagonal/
-- 数値は `analyze_repo.py` で計測(空行とコメント行を除く main 31ファイル 688行、test 17ファイル 812行、import 46本)
+- 数値は `analyze_repo.py` で計測(空行とコメント行を除く main 31ファイル 688行、test 17ファイル 812行、import 辺 40本(main)、test 36本)
