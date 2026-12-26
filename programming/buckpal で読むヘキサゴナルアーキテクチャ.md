@@ -17,7 +17,7 @@ sources:
 
 ## ひとことで
 
-Spring Boot の送金アプリ1本で、ヘキサゴナルアーキテクチャの層・ポート・依存の向きを実装したサンプル。ドメインは外側のパッケージを import しない。
+ヘキサゴナルアーキテクチャの層・ポート・依存の向きを、Spring Boot の送金アプリ1本で実装している。ドメインは外側のパッケージを import しない。
 
 ## 使いどころ
 
@@ -39,7 +39,7 @@ Spring Boot の送金アプリ1本で、ヘキサゴナルアーキテクチャ�
 
 ### 層の分け方
 
-`io.reflectoring.buckpal` の下は、層の名前がそのままパッケージになっている。入口アダプタが HTTP を受け、入口ポートの interface を呼び、ユースケースがドメインと出口ポートを使い、出口ポートの実装が JPA で DB を触る。
+`io.reflectoring.buckpal` の下では、層の名前がそのままパッケージ名になっている。入口アダプタが HTTP を受けて、入口ポートの interface を呼ぶ。ユースケースはドメインと出口ポートを使い、出口ポートの実装が JPA で DB を触る。
 
 ![[assets/programming/buckpal-layers.svg]]
 
@@ -52,7 +52,7 @@ Spring Boot の送金アプリ1本で、ヘキサゴナルアーキテクチャ�
 | 出口ポート | `application.port.out` | 3 | 34 | ユースケースが外に求める操作の interface |
 | 出口アダプタ | `adapter.out.persistence` | 7 | 200 | 出口ポートを JPA で実装する |
 
-Java の import を機械的にたどると、層をまたぐ参照は次のとおり。
+Java の import を機械的にたどり、層をまたぐ参照を数えた。
 
 | 参照元 → 参照先 | 件数 |
 | --- | ---: |
@@ -64,13 +64,13 @@ Java の import を機械的にたどると、層をまたぐ参照は次のと�
 | adapters.out → ports | 3 |
 | adapters.out → domain | 7 |
 
-内側から外側(adapter)へ向かう参照は0件で、`application.domain.model` が import しているのは `java.time`、`java.util`、`java.math`、lombok だけ。ドメインが DB や Web の都合から離れているのは、この一方向の依存が保たれているからで、`Account` は JPA エンティティを経由せずに `AccountMapper` が組み立てる。
+内側から外側(adapter)へ向かう参照は0件だった。`application.domain.model` は `java.time`、`java.util`、`java.math`、lombok しか import していない。依存がこの一方向に保たれているので、ドメインは DB や Web の都合から切り離されている。`Account` は、JPA エンティティを経由せずに `AccountMapper` が組み立てる。
 
 ### 依存ルールをテストで守る
 
-`DependencyRuleTests.java` が ArchUnit で同じ規則を検査する。`HexagonalArchitecture` ビルダーに `withDomainLayer("application.domain")`、`withAdaptersLayer("adapter")`、`withApplicationLayer("application")` を宣言し、全クラスを走査して違反があればテストを落とす。`domainModelDoesNotDependOnOutside`(33行目)は、ドメインモデルが `java..` と `lombok..` 以外に依存していないことを見る。
+`DependencyRuleTests.java` は、同じ規則を ArchUnit で検査する。`HexagonalArchitecture` ビルダーに `withDomainLayer("application.domain")`、`withAdaptersLayer("adapter")`、`withApplicationLayer("application")` を宣言する。テストは全クラスを走査し、違反があれば落ちる。`domainModelDoesNotDependOnOutside`(33行目)は、ドメインモデルが `java..` と `lombok..` 以外に依存していないことを確かめる。
 
-`common/` の `@UseCase`、`@WebAdapter`、`@PersistenceAdapter` は `@Component` を包んだ自作アノテーション。Spring の DI に載せつつ、クラス宣言の側で層の名乗りを見せる役目がある。
+`common/` には、`@Component` を包んだ自作アノテーション `@UseCase`、`@WebAdapter`、`@PersistenceAdapter` がある。これを付けたクラスは Spring の DI に載り、クラス宣言を見るだけでどの層に属するかが分かる。
 
 ### 送金リクエストの流れ
 
@@ -79,15 +79,15 @@ Java の import を機械的にたどると、層をまたぐ参照は次のと�
 `SendMoneyService.sendMoney()` は `SendMoneyService.java:27` から始まる。
 
 1. `SendMoneyController` がパス変数を受け取り、`new SendMoneyCommand(...)` を作る。レコードのコンストラクタで `validate(this)` が走り、`@NotNull` と `@PositiveMoney` を検査する。金額が0以下ならここで 400 が返る。
-2. コントローラは `sendMoneyUseCase.sendMoney(command)` を呼ぶ。依存しているのは interface の `SendMoneyUseCase` で、`SendMoneyService` ではない。
-3. `SendMoneyService` は上限額を超えていないか確認し(超えれば `ThresholdExceededException`)、`loadAccountPort.loadAccount()` で送金元と送金先を読み込む。基準日は「10日前」で、`Account` は基準日の残高と直近の入出金だけを持つ。
+2. コントローラは `sendMoneyUseCase.sendMoney(command)` を呼ぶ。コントローラが依存するのは interface の `SendMoneyUseCase` で、`SendMoneyService` には依存しない。
+3. `SendMoneyService` は上限額を超えていないか確認する(超えれば `ThresholdExceededException`)。続いて `loadAccountPort.loadAccount()` で送金元と送金先を読み込む。基準日は「10日前」で、`Account` は基準日の残高と直近の入出金だけを持つ。
 4. `sourceAccount.withdraw(money, targetAccountId)` が残高を確かめ、足りなければ false を返して終わる。足りれば `Account` の中に負の `Activity` が増える。続けて `targetAccount.deposit(...)` を呼ぶ。
-5. `updateAccountStatePort.updateActivities(account)` を2回呼ぶ。`AccountPersistenceAdapter` は ID の付いていない新しい `Activity` だけを JPA エンティティに変換して保存する(`AccountPersistenceAdapter.java:60`)。
+5. `updateAccountStatePort.updateActivities(account)` を2回呼ぶ。`AccountPersistenceAdapter` は、ID の付いていない新しい `Activity` だけを JPA エンティティに変換して保存する(`AccountPersistenceAdapter.java:60`)。
 6. `@Transactional` は `SendMoneyService` のクラスに付いている。`AccountLock` の実装は `NoOpAccountLock` で、ロックは何もしない。
 
 ## 具体例・コード
 
-テストは層の内側から外側へ積み上がっている。読む順番と対応するテストを並べる。
+テストは層の内側から外側へ積み上がっている。下の表は読む順に並べ、対応するテストを添えた。
 
 | 読む場所 | 分かること | 対応するテスト |
 | --- | --- | --- |
@@ -99,15 +99,15 @@ Java の import を機械的にたどると、層をまたぐ参照は次のと�
 | `AccountMapper.java`、`NoOpAccountLock.java` | JPA との変換、差し替え可能な実装 | 同上 |
 | `DependencyRuleTests.java`、`archunit/` | 依存ルールの書き方 | それ自身 |
 
-`SendMoneyServiceTest` は出口ポートをモックにしているので、DB も Spring も起動せずにユースケースだけを試せる。`AccountPersistenceAdapterTest` は `@DataJpaTest` と SQL フィクスチャで、実物の DB に近い形で出口アダプタを見る。
+`SendMoneyServiceTest` は出口ポートをモックにしているので、DB も Spring も起動せずにユースケースだけを試せる。`AccountPersistenceAdapterTest` は `@DataJpaTest` と SQL フィクスチャを使い、実物の DB に近い形で出口アダプタを確かめる。
 
 ## つまずきポイント
 
-- 「`domain/service` はドメイン層」は間違い。`SendMoneyService` は port を import するユースケース層で、外を参照しないのは `domain/model` だけ。
-- 「`@UseCase` は Spring の `@Service`」は間違い。中身は `@Component` で、ステレオタイプの名前が違うだけ。
-- 「`loadAccount` の第2引数はログの開始日」は間違い。この日より前の入出金を計算して残高を基準値にまとめる基準日。
+- 「`domain/service` はドメイン層」は間違い。`SendMoneyService` は port を import するユースケース層に属し、外を参照しないのは `domain/model` に限られる。
+- 「`@UseCase` は Spring の `@Service`」は間違い。中身は `@Component` で、ステレオタイプの名前だけが違う。
+- 「`loadAccount` の第2引数はログの開始日」は間違い。この日より前の入出金を計算して残高の基準値にまとめるための基準日を渡す。
 - 「`AccountLock` は DB の排他ロック」は間違い。実装の `NoOpAccountLock` は何もしない。
-- 「`AccountPersistenceAdapter` は外から呼べる」は間違い。package-private で、同じパッケージのテストからしか触れない。
+- 「`AccountPersistenceAdapter` は外から呼べる」は間違い。package-private なので、同じパッケージのテストからしか触れない。
 
 ## 関連ノート
 
