@@ -12,7 +12,7 @@ study-notes/
 ├── CLAUDE.md            AGENTS.md を読み込むだけ
 ├── assets/<領域>/       図と音源。本文とは分けて置く
 ├── math/                複素数と極座標
-├── music-theory/        Open Music Theory を典拠にした理論ノート
+├── music-theory/        Open Music Theory を典拠にした理論ノートと、コード進行の練習
 ├── programming/         Rust、アロケータ、Excel と VBA、tmux
 ├── sound-design/        フィルタとシンセの仕組み、Ableton の操作
 └── web/                 AWS が中心
@@ -22,6 +22,7 @@ study-notes/
 
 - `_index.md` — 全体の目次。領域ごとに見出しを切ってある。
 - `music-theory/_index.md` — 理論ノートの作成順（4段階）と、まだ作っていない項目。
+- `music-theory/コード進行/_index.md` — コード進行を自分で作るための練習ロードマップ（7段）。
 - `web/aws/_index.md` — AWS のサービス比較と過去問の入口。
 
 ## 書き方
