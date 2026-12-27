@@ -4,7 +4,7 @@ aliases: [Zebra 3 の仕組み, Zebra 3, Zebra3, u-he Zebra 3, Zebra 3 とは]
 domain: sound-design
 tags: [synth, zebra3, synthesis, modulation, physical-modeling, fm, wavetable, additive]
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-28
 status: growing
 prerequisites: [倍音と非整数倍音, エンベロープ, LFO, フィルタ]
 related: ["[[Zebra 3 の音作りレシピ]]", "[[グラニュラーシンセの仕組み]]", "[[フィルタの前提知識]]"]
@@ -12,6 +12,7 @@ sources:
   - u-he, "Zebra 3 | u-he", https://u-he.com/products/plug-ins/zebra3/
   - u-he, "Zebra 3 User Guide" Version 3.0.1 (2026-07-07), https://u-he.com/downloads/manuals/plugins/zebra3/Zebra3%20user%20guide.pdf
   - u-he, "Zebra 3 Release Notes", https://u-he.com/products/synths/zebra3/release-notes/
+  - u-he, "Zebra 3 Releases", https://u-he.com/products/plug-ins/zebra3/releases/
 ---
 
 # Zebra 3 の仕組み
@@ -34,7 +35,7 @@ Zebra 3 は、仮想アナログ、物理モデリング、デジタル合成を
 - 細かい粒を設計するグラニュラー。FX の Texture で粒は扱える。
 - 重い Unison や多くの声を使う場面。3.0.0 のリリースノートではマルチコア未対応と書かれている。
 
-2026年12月時点の製品版は 3.0.2 で、このノートが参照した公式ユーザーガイドは 3.0.1 である。
+2026年12月時点の製品版は 3.0.2 で、このノートが参照した公式ユーザーガイドは 3.0.1 である。3.0.0 のリリースノートの既知の問題には Zebralette 3 のプリセットを読み込むアダプタが未完成とある。3.0.1 のガイドは直接読み込めると書き、3.0.1 と 3.0.2 の変更履歴に解決の記載はない。
 
 ## 前提となる知識
 
@@ -136,7 +137,12 @@ Comb と Modal Resonator は、定常信号を入れると非常に大きな音�
 | Unison | 声を重ねて厚みを出す機能。Wavetable では最大16ボイスまで使える |
 | TZFM | スルーゼロ FM。FMO の入力タイプで、DX 方式のリニア FM とは別に選ぶ |
 | Modal Resonator | 物体の複数のモードを入力に応答させる共鳴体。Profile で物体を選ぶ |
-| MSEG | 複数の曲線をモーフできるマルチセグメントのエンベロープ。時間単位は16分、4分、小節、秒 |
+| MSEG | 複数の曲線をモーフできるマルチセグメントのエンベロープ。時間単位は16分、4分、4分音符4つ（Notes）、秒 |
+| Absorb | Modal Resonator の各共鳴モードがエネルギーを失う速さ。高いほど減衰が速く、短く暗い音になる |
+| Disperse | Modal Resonator の全モードの周波数を広げる（正）か詰める（負）量 |
+| Damp | Comb のフィードバック経路にある6dBローパスフィルタの強さ。弦が時間で減衰する様子を模す |
+| Profile | Modal Resonator がモデル化する物体の振動応答。共鳴モードの集まりで、A と B を混ぜられる |
+| Timeline | 曲線を並べる時間軸。Osc は2〜16本、MSEG は最大8本の曲線が並び、Curve Morph がその上の位置を選ぶ |
 | Mapper | 最大128値の変換表。Key、Map Smooth、Map Quantize、Increment の4モードがある |
 | Vector | A〜E の5点で4入力の混ぜ方を決める Mix 4in1 のモード。ノートごとに A から E へ動く |
 | FX バス | FX Grid の Main と Bus 1–3。Send で Main から他のバスへ信号を送る |
@@ -182,3 +188,4 @@ Comb と Modal Resonator は、定常信号を入れると非常に大きな音�
 - u-he, Zebra 3 | u-he, https://u-he.com/products/plug-ins/zebra3/
 - u-he, Zebra 3 User Guide Version 3.0.1（2026-07-07）, https://u-he.com/downloads/manuals/plugins/zebra3/Zebra3%20user%20guide.pdf
 - u-he, Zebra 3 Release Notes, https://u-he.com/products/synths/zebra3/release-notes/
+- u-he, Zebra 3 Releases, https://u-he.com/products/plug-ins/zebra3/releases/

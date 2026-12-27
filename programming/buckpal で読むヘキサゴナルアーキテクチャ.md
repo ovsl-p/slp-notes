@@ -4,7 +4,7 @@ aliases: [buckpal で読むヘキサゴナルアーキテクチャ, buckpal, ヘ
 domain: programming
 tags: [architecture, hexagonal, ports-and-adapters, dependency-inversion, java, spring-boot, jpa, archunit]
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 status: growing
 prerequisites: [オブジェクト指向, 依存性逆転の原則, Spring Boot の DI, JPA, ArchUnit]
 related: []
@@ -78,7 +78,7 @@ Java の import を機械的にたどり、層をまたぐ参照を数えた。�
 
 `SendMoneyService.sendMoney()` は `SendMoneyService.java:27` から始まる。
 
-1. `SendMoneyController` がパス変数を受け取り、`new SendMoneyCommand(...)` を作る。レコードのコンストラクタで `validate(this)` が走り、`@NotNull` と `@PositiveMoney` を検査する。金額が0以下ならここで `ConstraintViolationException` が投げられる。例外ハンドラが用意されていないので、Spring の既定のエラー処理に渡り 500 になる。
+1. `SendMoneyController` がパス変数を受け取り、`new SendMoneyCommand(...)` を作る。レコードのコンストラクタで `validate(this)` が走り、`@NotNull` と `@PositiveMoney` を検査する。金額が0以下ならここで `ConstraintViolationException` が投げられる。例外ハンドラが用意されていないので、Spring の既定のエラー処理に渡り、500 を返す。
 2. コントローラは `sendMoneyUseCase.sendMoney(command)` を呼ぶ。コントローラが依存するのは interface の `SendMoneyUseCase` で、`SendMoneyService` には依存しない。
 3. `SendMoneyService` は上限額を超えていないか確認する(超えれば `ThresholdExceededException`)。続いて `loadAccountPort.loadAccount()` で送金元と送金先を読み込む。基準日は「10日前」で、`Account` は基準日の残高と直近の入出金だけを持つ。
 4. `sourceAccount.withdraw(money, targetAccountId)` が残高を確かめ、足りなければ false を返して終わる。足りれば `Account` の中に負の `Activity` が増える。続けて `targetAccount.deposit(...)` を呼ぶ。

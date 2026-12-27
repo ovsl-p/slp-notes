@@ -4,7 +4,7 @@ aliases: [コード進行 1-1, I-IV-V, スリーコード, 3コード進行]
 domain: music-theory
 tags: [music-theory, chord-progression, diatonic, functional-harmony, dtm]
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 status: growing
 prerequisites: [音階とキー, 和音, 終止とフレーズ]
 related: ["[[和音]]", "[[終止とフレーズ]]", "[[音階とキー]]", "[[音程]]"]
@@ -92,7 +92,7 @@ C–F–G–C は、V のあとに I が来る。だから終わった感じが�
 
 ![[assets/music-theory/audio/prog-1-1.mp3]]
 
-音源には A と B が入っている。A は C–F–C–F（I–IV–I–IV）、B は C–F–G–C（I–IV–V–I）だ。1和音は1.6秒で、例の間には1秒の無音を挟む。
+音源には A と B が入っている。A は C–F–C–F（I–IV–I–IV）、B は C–F–G–C（I–IV–V–I）だ。1和音は1.6秒間隔（音は1.55秒）で、例の間には1秒の無音を挟む。
 
 ### 聴く点
 

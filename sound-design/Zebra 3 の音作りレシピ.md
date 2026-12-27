@@ -4,7 +4,7 @@ aliases: [Zebra 3 の音作りレシピ, Zebra 3 音作りレシピ, Zebra 3 音
 domain: sound-design
 tags: [synth, zebra3, sound-design, synthesis, physical-modeling, fm, recipe]
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-28
 status: growing
 prerequisites: [Zebra 3 の仕組み, 倍音と非整数倍音, エンベロープ]
 related: ["[[Zebra 3 の仕組み]]", "[[グラニュラーシンセの仕組み]]", "[[フィルタの前提知識]]"]
@@ -12,6 +12,7 @@ sources:
   - u-he, "Zebra 3 | u-he", https://u-he.com/products/plug-ins/zebra3/
   - u-he, "Zebra 3 User Guide" Version 3.0.1 (2026-07-07), https://u-he.com/downloads/manuals/plugins/zebra3/Zebra3%20user%20guide.pdf
   - u-he, "Zebra 3 Release Notes", https://u-he.com/products/synths/zebra3/release-notes/
+  - u-he, "Zebra 3 Releases", https://u-he.com/products/plug-ins/zebra3/releases/
 ---
 
 # Zebra 3 の音作りレシピ
@@ -37,7 +38,7 @@ sources:
 | Envelope、MSEG、LFO | Envelope は音の時間変化、MSEG は最大8曲線で描く自由な時間変化、LFO は周期的な揺れを作る。音の動きはここで決まる |
 | 音量の扱い | Comb と Modal Resonator は定常信号で非常に大きな音を出す。オシレータの初期波形も大きいことがあるので、Volume を下げてから始める |
 
-モジュールと信号の流れは [[Zebra 3 の仕組み]] にある。
+モジュールと信号の流れは [[Zebra 3 の仕組み]] にある。Absorb、Disperse、Damp、Profile、Timeline の定義も [[Zebra 3 の仕組み]] の用語表にある。
 
 ## 本体の解説
 
@@ -46,7 +47,7 @@ sources:
 各レシピは次の4項目で書く。
 
 - 鳴りの正体: その音が何でできているかを1〜2文で書く
-- 構成: 信号が流れる順にモジュールを左から右へ並べ、役割を添える
+- 構成: 信号が流れる順に、右向きの矢印で並べ、役割を添える。音を通さないモジュレータは、動かす対象を添えて書く
 - 変えると: 何を動かすとどう変わるかを2〜4項目で書く
 - 目安: 設定の方向を示す。実測値ではない
 
@@ -88,7 +89,7 @@ sources:
 低い正弦波が一瞬で下がり、アタックにクリックが乗る低音を作る。
 
 - 鳴りの正体: 短いピッチ降下の正弦に、アタックのクリックと歪みが乗る。
-- 構成: Osc（sine、Additive で Harmonics は16くらい）→ Pitch（MSEG で下げる）→ Exciter か Noise の Single Hit（クリックを少量足す）→ Filter（LP）→ Distortion（Soft Clip、Mix は控えめ）→ Env（短く切る）
+- 構成: Osc（sine、Additive で Harmonics は16くらい）→ Exciter か Noise の Single Hit（クリックを少量足す）→ Filter（LP）→ Distortion（Soft Clip、Mix は控えめ）→ Env（短く切る）。ピッチは Pitch の MSEG で下げる
 - 変えると:
   - ピッチの落ち方を速くすると「パン」、遅くすると「ドン」と鳴る
   - クリックを増やすと、アタックが立つ
@@ -117,7 +118,7 @@ sources:
 明るい持続音に、息とビブラートの動きを足した管の音を作る。
 
 - 鳴りの正体: 整数倍の明るい持続音に、アタックでのフィルタの開き、少し下から当たるピッチ、遅れて入るビブラート、息のノイズが重なる。
-- 構成: Osc（saw 寄りの spline か Wavetable）→ Filter（Ladder か Cascade、LP、Cutoff を Env か MSEG で開く）→ Noise（White か Pink、HP 気味、Env でアタックに多め）→ Pitch の Modulation（短い上昇の MSEG を薄く）→ Pitch の Vibrato（薄く。Depth は Env か MSEG で遅れて上げる）
+- 構成: Osc（saw 寄りの spline か Wavetable）→ Filter（Ladder か Cascade、LP、Cutoff を Env か MSEG で開く）→ Noise（White か Pink、HP 気味、Env でアタックに多め）。ピッチは Pitch の Modulation に短い上昇の MSEG を薄く、Vibrato も薄く入れ、Depth は Env か MSEG で遅れて上げる
   - 別案: Comb の Blown（Pitch Offset がオーバーブロー、Resonance が音色）。ガイドはオーバーブローしたフルートやホルンに強いと書いている
 - 変えると:
   - Cutoff の開きが速いほど硬く、遅いほど柔らかく鳴る
@@ -145,7 +146,7 @@ sources:
 空気の流れを、動きのあるノイズで作る。
 
 - 鳴りの正体: 広帯域のノイズが狭い帯域のフィルタを通り、その中心がゆっくり動く。強さもゆっくり変わる。
-- 構成: Noise（White か Pink、Constant、Width は広め）→ Filter（BP、Resonance は低〜中）→ LFO と Mod Noise（Cutoff を動かす。LFO の Rate は非常に遅く）→ MSEG（Amp をゆっくり上げ下げ）→ Reverb（LUSH）
+- 構成: Noise（White か Pink、Constant、Width は広め）→ Filter（BP、Resonance は低〜中）→ Reverb（LUSH）。LFO（Rate は非常に遅く）と Mod Noise で Cutoff を動かし、MSEG で Amp をゆっくり上げ下げする
 - 変えると:
   - Resonance を上げると、笛のような音程が立つ
   - Pink にすると、低く重い音に変わる
@@ -159,8 +160,8 @@ sources:
 
 - 鳴りの正体: 水滴は、短い音程のある粒が不規則に並ぶ。流れは細かい粒が集まる。
 - 構成:
-  - 滴: Osc（sine）→ Pitch（MSEG で上向きに短く動かす）→ Env（短く）→ Comb（Simple、短め）か Modal Resonator（共鳴を付ける）→ Reverb
-  - 流れ: Noise（Pink）→ Filter（BP、ゆっくりした LFO で動かす）→ Mapper（Increment で粒のタイミングを散らす）。粒を連続させるときは MSEG のループを使う
+  - 滴: Osc（sine）→ Env（短く）→ Comb（Simple、短め）か Modal Resonator（共鳴を付ける）→ Reverb。ピッチは Pitch の MSEG で上向きに短く動かす
+  - 流れ: Noise（Pink）→ Filter（BP）。LFO で Cutoff をゆっくり動かし、Mapper の Increment で粒のタイミングを散らす。粒を連続させるときは MSEG のループを使う
 - 変えると:
   - 粒を長くすると、「ピチャ」から「ポチャ」に変わる
   - ピッチの動きを強くすると、「ポコン」と鳴る
@@ -235,3 +236,4 @@ sources:
 - u-he, Zebra 3 | u-he, https://u-he.com/products/plug-ins/zebra3/
 - u-he, Zebra 3 User Guide Version 3.0.1, https://u-he.com/downloads/manuals/plugins/zebra3/Zebra3%20user%20guide.pdf
 - u-he, Zebra 3 Release Notes, https://u-he.com/products/synths/zebra3/release-notes/
+- u-he, Zebra 3 Releases, https://u-he.com/products/plug-ins/zebra3/releases/
