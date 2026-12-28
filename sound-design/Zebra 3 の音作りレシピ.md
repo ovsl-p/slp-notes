@@ -60,7 +60,7 @@ sources:
 木の棒をマレットで叩いた、短くて丸い音を作る。
 
 - 鳴りの正体: マレットが当たった数ミリ秒のクリックと、木の棒の非整数倍音の共鳴が重なる。高いモードほど速く減衰する。
-- 構成: Exciter（Stiffness は中〜高、Noise は少し、Number は1で1発）→ Modal Resonator（木系の Profile、Position で倍音の強さを調整、Absorb は高め、Disperse は少し、Dry は最小寄り）→ Filter / EQ（高域を整える）→ Env（短めに切る）→ Reverb（薄く）
+- 構成: Exciter（Stiffness は中〜高、Noise は少し、Number は1で1発）→ Modal Resonator（木系の Profile、Position で倍音の強さを調整、Absorb は高め、Disperse は少し、Dry は最小寄り）→ Filter / EQ（高域を整える）→ Amp の Env（短めに切る）→ Reverb（薄く）
 - 変えると:
   - Absorb を下げて Decay を伸ばすと、ベルに近づく
   - Density を下げると、ガラスのような響きに寄る
@@ -89,7 +89,7 @@ sources:
 低い正弦波が一瞬で下がり、アタックにクリックが乗る低音を作る。
 
 - 鳴りの正体: 短いピッチ降下の正弦に、アタックのクリックと歪みが乗る。
-- 構成: Osc（sine、Additive で Harmonics は16くらい）→ Exciter か Noise の Single Hit（クリックを少量足す）→ Filter（LP）→ Distortion（Soft Clip、Mix は控えめ）→ Env（短く切る）。ピッチは Pitch の MSEG で下げる
+- 構成: Osc（sine、Additive で Harmonics は16くらい）→ Exciter か Noise の Single Hit（クリックを少量足す）→ Filter（LP）→ Distortion（Soft Clip、Mix は控えめ）→ Amp の Env（短く切る）。ピッチは Pitch の MSEG で下げる
 - 変えると:
   - ピッチの落ち方を速くすると「パン」、遅くすると「ドン」と鳴る
   - クリックを増やすと、アタックが立つ
@@ -103,7 +103,7 @@ sources:
 ギターやハープのように、弦をはじいた直後の倍音が短く鳴り残る音を作る。
 
 - 鳴りの正体: 短い励起が遅延フィードバックの中を回り、弦の倍音列が残る。ガイドは Comb がプラックや擦弦の弦、フルート、調律された打楽器に強いと書いている。
-- 構成: Exciter（短く硬め）か Noise の Single Hit → Comb（Simple、Tune はノート追従、Damp は中、Feedback は高め、Dry は0）→ Env（短め）→ Filter / EQ
+- 構成: Exciter（短く硬め）か Noise の Single Hit → Comb（Simple、Tune はノート追従、Damp は中、Feedback は高め、Dry は0）→ Amp の Env（短め）→ Filter / EQ
 - 変えると:
   - Feedback を下げると、短く乾いた音に変わる
   - Feedback を負にすると、1オクターブ下のこもった音が鳴る
@@ -160,7 +160,7 @@ sources:
 
 - 鳴りの正体: 水滴は、短い音程のある粒が不規則に並ぶ。流れは細かい粒が集まる。
 - 構成:
-  - 滴: Osc（sine）→ Env（短く）→ Comb（Simple、短め）か Modal Resonator（共鳴を付ける）→ Reverb。ピッチは Pitch の MSEG で上向きに短く動かす
+  - 滴: Osc（sine）→ Amp の Env（短く）→ Comb（Simple、短め）か Modal Resonator（共鳴を付ける）→ Reverb。ピッチは Pitch の MSEG で上向きに短く動かす
   - 流れ: Noise（Pink）→ Filter（BP）。LFO で Cutoff をゆっくり動かし、Mapper の Increment で粒のタイミングを散らす。粒を連続させるときは MSEG のループを使う
 - 変えると:
   - 粒を長くすると、「ピチャ」から「ポチャ」に変わる
