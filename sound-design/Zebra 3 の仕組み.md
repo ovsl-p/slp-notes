@@ -4,7 +4,7 @@ aliases: [Zebra 3 の仕組み, Zebra 3, Zebra3, u-he Zebra 3, Zebra 3 とは]
 domain: sound-design
 tags: [synth, zebra3, synthesis, modulation, physical-modeling, fm, wavetable, additive]
 created: 2026-12-26
-updated: 2026-12-28
+updated: 2026-12-30
 status: growing
 prerequisites: [倍音と非整数倍音, エンベロープ, LFO, フィルタ]
 related: ["[[Zebra 3 の音作りレシピ]]", "[[グラニュラーシンセの仕組み]]", "[[フィルタの前提知識]]"]
@@ -137,7 +137,7 @@ Comb と Modal Resonator は、定常信号を入れると非常に大きな音�
 | Unison | 声を重ねて厚みを出す機能。Wavetable では最大16ボイスまで使える |
 | TZFM | スルーゼロ FM。FMO の入力タイプで、DX 方式のリニア FM とは別に選ぶ |
 | Modal Resonator | 物体の複数のモードを入力に応答させる共鳴体。Profile で物体を選ぶ |
-| MSEG | 複数の曲線をモーフできるマルチセグメントのエンベロープ。時間単位は16分音符、4分音符、4分音符4つ（Notes）、秒 |
+| MSEG | 複数の曲線をモーフできるマルチステージ（Multi-Stage）のエンベロープ。時間単位は16分音符、4分音符、4分音符4つ（Notes）、秒 |
 | Absorb | Modal Resonator の各共鳴モードがエネルギーを失う速さ。高いほど減衰が速く、短く暗い音になる |
 | Disperse | Modal Resonator の全モードの周波数を広げる（正）か詰める（負）量 |
 | Damp | Comb のフィードバック経路にある6dBローパスフィルタの強さ。弦が時間で減衰する様子を模す |

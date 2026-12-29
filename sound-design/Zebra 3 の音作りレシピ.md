@@ -4,7 +4,7 @@ aliases: [Zebra 3 の音作りレシピ, Zebra 3 音作りレシピ, Zebra 3 音
 domain: sound-design
 tags: [synth, zebra3, sound-design, synthesis, physical-modeling, fm, recipe]
 created: 2026-12-26
-updated: 2026-12-28
+updated: 2026-12-30
 status: growing
 prerequisites: [Zebra 3 の仕組み, 倍音と非整数倍音, エンベロープ]
 related: ["[[Zebra 3 の仕組み]]", "[[グラニュラーシンセの仕組み]]", "[[フィルタの前提知識]]"]
@@ -60,7 +60,7 @@ sources:
 木の棒をマレットで叩いた、短くて丸い音を作る。
 
 - 鳴りの正体: マレットが当たった数ミリ秒のクリックと、木の棒の非整数倍音の共鳴が重なる。高いモードほど速く減衰する。
-- 構成: Exciter（Stiffness は中〜高、Noise は少し、Number は1で1発）→ Modal Resonator（木系の Profile、Position で倍音の強さを調整、Absorb は高め、Disperse は少し、Dry は最小寄り）→ Filter / EQ（高域を整える）→ Amp の Env（短めに切る）→ Reverb（薄く）
+- 構成: Exciter（Stiffness は中〜高、Noise は少し、Number は1で1発）→ Modal Resonator（木系の Profile、Position で倍音の強さを調整、Absorb は高め、Disperse は少し、Dry は最小寄り）→ Filter / EQ（高域を整える）→ Amp の Env（Lane Mixer の Amp Envelope、短めに切る）→ Reverb（薄く）
 - 変えると:
   - Absorb を下げて Decay を伸ばすと、ベルに近づく
   - Density を下げると、ガラスのような響きに寄る
@@ -196,10 +196,10 @@ sources:
 
 | 音 | 励起 | 共鳴・本体 | 時間と動き | 仕上げ |
 | --- | --- | --- | --- | --- |
-| マリンバ | Exciter（硬め、1発） | Modal Resonator（木系、Absorb 高め） | Env 短め | EQ、薄い Reverb |
-| ベル | Exciter か FMO | Modal / FMO / Additive（非整数） | Env 長め、Absorb 低め | Reverb |
-| キック | Osc（sine）、ピッチ降下、クリック | Filter、Distortion | MSEG でピッチ降下 | 短い Env |
-| プラック | Exciter か Noise 1発 | Comb（Simple、Feedback 高め） | Env 短め | EQ |
+| マリンバ | Exciter（硬め、1発） | Modal Resonator（木系、Absorb 高め） | Amp の Env 短め | EQ、薄い Reverb |
+| ベル | Exciter か FMO | Modal / FMO / Additive（非整数） | Amp の Env 長め、Absorb 低め | Reverb |
+| キック | Osc（sine）、ピッチ降下、クリック | Filter、Distortion | Amp の Env 短く、MSEG でピッチ降下 | — |
+| プラック | Exciter か Noise 1発 | Comb（Simple、Feedback 高め） | Amp の Env 短め | EQ |
 | トランペット | Osc（saw）、息の Noise | Filter（開き）、Comb Blown も可 | Env、MSEG（ピッチとビブラート） | 薄い Reverb |
 | フルート | Osc（正弦寄り）、息の Noise | Filter（LP） | Env、薄いビブラート | Reverb |
 | 風 | Noise（White / Pink） | Filter（BP） | LFO と Mod Noise で Cutoff | LUSH Reverb |
