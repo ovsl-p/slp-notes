@@ -4,7 +4,7 @@ aliases: [Zebra 3 の音作りレシピ, Zebra 3 音作りレシピ, Zebra 3 音
 domain: sound-design
 tags: [synth, zebra3, sound-design, synthesis, physical-modeling, fm, recipe]
 created: 2026-12-26
-updated: 2026-12-30
+updated: 2026-12-31
 status: growing
 prerequisites: [Zebra 3 の仕組み, 倍音と非整数倍音, エンベロープ]
 related: ["[[Zebra 3 の仕組み]]", "[[グラニュラーシンセの仕組み]]", "[[フィルタの前提知識]]"]
@@ -198,7 +198,7 @@ sources:
 | --- | --- | --- | --- | --- |
 | マリンバ | Exciter（硬め、1発） | Modal Resonator（木系、Absorb 高め） | Amp の Env 短め | EQ、薄い Reverb |
 | ベル | Exciter か FMO | Modal / FMO / Additive（非整数） | Amp の Env 長め、Absorb 低め | Reverb |
-| キック | Osc（sine）、ピッチ降下、クリック | Filter、Distortion | Amp の Env 短く、MSEG でピッチ降下 | — |
+| キック | Osc（sine）、クリック | Filter、Distortion | Amp の Env 短く、MSEG でピッチ降下 | — |
 | プラック | Exciter か Noise 1発 | Comb（Simple、Feedback 高め） | Amp の Env 短め | EQ |
 | トランペット | Osc（saw）、息の Noise | Filter（開き）、Comb Blown も可 | Env、MSEG（ピッチとビブラート） | 薄い Reverb |
 | フルート | Osc（正弦寄り）、息の Noise | Filter（LP） | Env、薄いビブラート | Reverb |
